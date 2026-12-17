@@ -467,7 +467,18 @@ if (WARD.broadcastUrl) $("g-bcast").href = WARD.broadcastUrl;
 
 // Bulletin
 $("b-date").textContent = WARD.bulletin.date;
-$("b-order").innerHTML = WARD.bulletin.program.map(([k,v,c]) => `<li class="${c||""}"><span>${esc(k)}</span><div>${esc(v)}</div></li>`).join("");
+// Hymns written as "Title — no. 123" link to the Gospel Library
+const hymnSlug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’'‘]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+// Hymns whose Gospel Library address differs from their title (same title, two tunes)
+const HYMN_SLUGS = { 176: "tis-sweet-to-sing-the-matchless-love-meredith", 177: "tis-sweet-to-sing-the-matchless-love-hancock" };
+const hymnUrl = (t, n) => n >= 1000
+  ? `https://www.churchofjesuschrist.org/study/music/hymns-for-home-and-church/${hymnSlug(t)}?lang=eng`
+  : `https://www.churchofjesuschrist.org/study/manual/hymns/${HYMN_SLUGS[n] || hymnSlug(t)}?lang=eng`;
+const progVal = v => {
+  const m = String(v).match(/^(.+?)\s+—\s+no\.\s*(\d+)$/);
+  return m ? `<a href="${esc(hymnUrl(m[1], +m[2]))}">${esc(m[1])}</a> — no. ${esc(m[2])}` : esc(v);
+};
+$("b-order").innerHTML = WARD.bulletin.program.map(([k,v,c]) => `<li class="${c||""}"><span>${esc(k)}</span><div>${progVal(v)}</div></li>`).join("");
 $("b-ann").innerHTML = WARD.bulletin.announcements.map(([t,p]) => `<article><h3>${esc(t)}</h3><p>${esc(p)}</p></article>`).join("");
 
 // Come, Follow Me — week runs Monday to Sunday
