@@ -42,9 +42,11 @@ nav .scroll a:hover,nav .scroll a:focus-visible{background:#ffffff22}
 <style>
 .hero{position:relative;background:var(--lake);color:#fff;overflow:hidden;padding:0}
 .hero svg{display:block;width:100%;height:clamp(240px,38vw,440px)}
-.hero .txt{position:absolute;inset:auto 0 0 0;padding:0 max(5vw,16px) clamp(22px,4vw,48px)}
-.hero h1{font-size:clamp(36px,5.6vw,56px);max-width:15ch;text-shadow:0 2px 14px #0007}
-.hero p{margin:0;font-size:18px;max-width:46ch;text-shadow:0 1px 10px #000a}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,38,43,.82) 0%,rgba(13,38,43,.55) 40%,rgba(13,38,43,0) 72%),linear-gradient(0deg,rgba(13,38,43,.6) 0%,rgba(13,38,43,0) 55%);pointer-events:none}
+@media(max-width:700px){.hero::after{background:linear-gradient(0deg,rgba(13,38,43,.85) 0%,rgba(13,38,43,.6) 55%,rgba(13,38,43,.25) 100%)}}
+.hero .txt{position:absolute;z-index:1;inset:auto 0 0 0;padding:0 max(5vw,16px) clamp(22px,4vw,48px)}
+.hero h1{font-size:clamp(36px,5.6vw,56px);max-width:15ch;text-shadow:0 1px 3px #000a,0 3px 18px #0009}
+.hero p{margin:0;font-size:18px;max-width:46ch;text-shadow:0 1px 3px #000a,0 2px 12px #0009}
 .glance{background:var(--lake);color:#fff;padding-top:0}
 .glance .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:2px;background:#ffffff1f;border-radius:12px;overflow:hidden}
 .glance div>div{background:var(--lake);padding:18px 20px}
