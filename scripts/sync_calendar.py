@@ -138,6 +138,15 @@ def main():
             if re.search(pat, title, re.I):
                 aud += [x for x in tags if x not in aud]
 
+        # A title naming only one group wins over a combined YM/YW category
+        tl = title.lower()
+        men = re.search(r"young men|\bym\b", tl) and not re.search(r"young women|\byw\b|youth", tl)
+        women = re.search(r"young women|\byw\b", tl) and not re.search(r"young men|\bym\b|youth", tl)
+        if men:
+            aud = [a for a in aud if a != "yw"]
+        if women:
+            aud = [a for a in aud if a != "ym"]
+
         name = clean_title(title) + (" (tentative)" if hold else "")
         rows.append([d.isoformat(), t, name, scope, place_for(e.get("LOCATION", ("", ""))[1]), aud])
 
