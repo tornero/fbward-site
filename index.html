@@ -169,6 +169,14 @@ nav .scroll a:hover,nav .scroll a:focus-visible{background:#ffffff22}
 .ev h3{font-size:18px;margin:0}.ev p{margin:0;color:var(--soft);font-size:15px}
 .ev .cw{font-size:13px;font-weight:700;color:var(--clay)}
 .ev .sc-ward{color:var(--clay)}.ev .sc-stake{color:light-dark(#1f6b70,#7fc4c8)}.ev .sc-churchwide{color:light-dark(#6b4c8a,#c4a6e0)}
+.pills{display:flex;gap:8px;margin:-8px 0 28px;padding-bottom:4px;scrollbar-width:thin}
+@media(min-width:601px){.pills{flex-wrap:wrap;overflow:visible}}
+.pills button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Public Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.pills button:hover{border-color:var(--clay)}
+.pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pills button:disabled{opacity:.45;cursor:default}
+.pills button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.pills small{font-size:13px;font-weight:400;opacity:.75;margin-left:4px}
 .feed{display:flex;gap:8px;flex-wrap:wrap}.feed input{flex:1 1 220px;min-height:44px;font:15px "Public Sans",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}button.btn.ghost{border:2px solid currentColor;background:transparent;color:var(--ink)}
 [hidden]{display:none!important}
@@ -179,6 +187,7 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}button.btn.ghost
 <section class="band" id="calendar"><div class="wrap">
 <h2>Ward calendar</h2>
 <p class="lead">Ward, stake and Churchwide events from the ward's Church calendar.</p>
+<div class="pills scroll" id="e-pills" role="group" aria-label="Filter events by audience"></div>
 <div class="cal">
 <div><h3>Coming up</h3><ul class="ev" id="e-list"></ul>
 <button class="btn ghost" id="e-more" type="button" style="margin-top:16px">Show more events</button>
@@ -319,7 +328,7 @@ const WARD = {
       ["New Testament study begins", "Come, Follow Me moves to the New Testament on December 28."]
     ]
   },
-  // Events from the ward bulletin that aren't on the Church calendar: [date, 24h time or "", title, Ward/Stake/Churchwide, place]
+  // Events from the ward bulletin that aren't on the Church calendar: [date, 24h time or "", title, Ward/Stake/Churchwide, place, optional audiences e.g. ["rs","yw"]]
   extraEvents: [
     ["2026-12-13", "19:00", "Stake Christmas concert: Sugar Hill Choir, “Born for All the World”", "Stake", ""],
     ["2026-12-16", "19:30", "Book of Mormon class", "Ward", "Ward building"],
@@ -449,15 +458,45 @@ if (cur) {
 
 // Events: Church calendar feed + bulletin extras, upcoming only
 const tm = t => { if (!t) return "All day"; const [h,m] = t.split(":").map(Number); return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"a.m.":"p.m."}`; };
-const all = [...FEED, ...WARD.extraEvents].map(e => ({ d: d0(e[0]), t: e[1], title: e[2], scope: e[3], place: e[4] }))
+// Audience tags: the event's scope, any it lists itself (6th item), plus keywords in its title
+const AUDIENCES = [["all","All"],["Churchwide","Churchwide"],["Stake","Stake"],["Ward","Ward"],["eq","Elders quorum"],["rs","Relief Society"],["ym","Young Men"],["yw","Young Women"],["primary","Primary"],["ya","Young adults"],["mission","Missionary"]];
+const RULES = [
+  [/elders quorum|\beq\b/, ["eq"]],
+  [/relief society|\brs\b|sisters/, ["rs"]],
+  [/young men|\bym\b|aaronic|deacons|priests quorum|teachers quorum/, ["ym"]],
+  [/young women|\byw\b|girls camp/, ["yw"]],
+  [/youth|\bfsy\b|temple baptism|temple trip/, ["ym","yw"]],
+  [/primary|children|\bkids\b/, ["primary"]],
+  [/young adult|\bysa\b/, ["ya"]],
+  [/missionar|mission|baptismal service|preach my gospel/, ["mission"]]
+];
+const tagsFor = e => {
+  const t = new Set([e[3], ...(Array.isArray(e[5]) ? e[5] : [])]), s = String(e[2]).toLowerCase();
+  for (const [re, tags] of RULES) if (re.test(s)) tags.forEach(x => t.add(x));
+  return t;
+};
+const all = [...FEED, ...WARD.extraEvents].map(e => ({ d: d0(e[0]), t: e[1], title: e[2], scope: e[3], place: e[4], tags: tagsFor(e) }))
   .filter(e => e.d >= today).sort((x,y) => x.d - y.d || (x.t||"00").localeCompare(y.t||"00"));
 const evHTML = e => `<li><div class="d"><b>${e.d.getDate()}</b><small>${fmt(e.d,{month:"short"})}</small></div><div><span class="cw sc-${esc(e.scope.toLowerCase())}">${esc(e.scope)}</span><h3>${esc(e.title)}</h3><p>${esc(fmt(e.d,{weekday:"long"}))} · ${esc(tm(e.t))}${e.place?` · ${esc(e.place)}`:""}</p></div></li>`;
-let shown = 8;
-const drawEv = () => {
-  $("e-list").innerHTML = all.slice(0, shown).map(evHTML).join("") || "<li><div></div><div>No upcoming events listed.</div></li>";
-  $("e-more").hidden = shown >= all.length;
+let shown = 8, aud = "all";
+const pick = () => aud === "all" ? all : all.filter(e => e.tags.has(aud));
+const drawPills = () => {
+  $("e-pills").innerHTML = AUDIENCES.map(([k, label]) => {
+    const n = k === "all" ? all.length : all.filter(e => e.tags.has(k)).length;
+    return `<button type="button" data-k="${esc(k)}" aria-pressed="${k === aud}"${n ? "" : " disabled"}>${esc(label)}<small>${n}</small></button>`;
+  }).join("");
 };
+const drawEv = () => {
+  const list = pick();
+  $("e-list").innerHTML = list.slice(0, shown).map(evHTML).join("") || "<li><div></div><div>No upcoming events for this group yet.</div></li>";
+  $("e-more").hidden = shown >= list.length;
+};
+$("e-pills").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-k]"); if (!b || b.disabled) return;
+  aud = b.dataset.k; shown = 8; drawPills(); drawEv();
+});
 $("e-more").addEventListener("click", () => { shown += 10; drawEv(); });
+drawPills();
 drawEv();
 $("e-upd").textContent = FEED_UPDATED;
 $("feed-url").value = FEED_URL;
