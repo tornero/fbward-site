@@ -475,8 +475,9 @@ const tagsFor = e => {
   for (const [re, tags] of RULES) if (re.test(s)) tags.forEach(x => t.add(x));
   return t;
 };
-const all = [...FEED, ...WARD.extraEvents].map(e => ({ d: d0(e[0]), t: e[1], title: e[2], scope: e[3], place: e[4], tags: tagsFor(e) }))
+const build = feed => [...feed, ...WARD.extraEvents].map(e => ({ d: d0(e[0]), t: e[1], title: e[2], scope: e[3], place: e[4], tags: tagsFor(e) }))
   .filter(e => e.d >= today).sort((x,y) => x.d - y.d || (x.t||"00").localeCompare(y.t||"00"));
+let all = build(FEED);
 const evHTML = e => `<li><div class="d"><b>${e.d.getDate()}</b><small>${fmt(e.d,{month:"short"})}</small></div><div><span class="cw sc-${esc(e.scope.toLowerCase())}">${esc(e.scope)}</span><h3>${esc(e.title)}</h3><p>${esc(fmt(e.d,{weekday:"long"}))} · ${esc(tm(e.t))}${e.place?` · ${esc(e.place)}`:""}</p></div></li>`;
 let shown = 8, aud = "all";
 const pick = () => aud === "all" ? all : all.filter(e => e.tags.has(aud));
@@ -499,6 +500,14 @@ $("e-more").addEventListener("click", () => { shown += 10; drawEv(); });
 drawPills();
 drawEv();
 $("e-upd").textContent = FEED_UPDATED;
+// Load the latest events synced from the Church calendar (events.json); keep the built-in list if it fails
+fetch("events.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !Array.isArray(j.events) || !j.events.length) return;
+  all = build(j.events);
+  if (j.updated) $("e-upd").textContent = fmt(d0(j.updated), { month: "long", day: "numeric", year: "numeric" });
+  if (aud !== "all" && !all.some(e => e.tags.has(aud))) aud = "all";
+  drawPills(); drawEv();
+}).catch(() => {});
 $("feed-url").value = FEED_URL;
 $("g-cal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(FEED_URL.replace(/^https:/, "webcal:"));
 $("copy-feed").addEventListener("click", async () => {

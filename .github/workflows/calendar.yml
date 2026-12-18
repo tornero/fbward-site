@@ -1,19 +1,26 @@
 name: Sync calendar
 on:
+  schedule:
+    - cron: "17 */2 * * *"   # every 2 hours
   push:
-    paths: [".github/workflows/calendar.yml", "scripts/**"]
+    paths: [".github/workflows/calendar.yml", "scripts/sync_calendar.py"]
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: calendar-sync
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/dump_feed.py
+      - run: python3 scripts/sync_calendar.py
       - run: |
           git config user.name "calendar-sync"
           git config user.email "actions@users.noreply.github.com"
-          git add debug-feed.json
-          git commit -m "Debug: calendar feed fields" || exit 0
+          git add events.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Sync calendar events"
+          git pull --rebase origin main
           git push
