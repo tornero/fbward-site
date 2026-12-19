@@ -425,7 +425,9 @@ const progVal = v => {
   const url = m[2] ? `https://www.churchofjesuschrist.org/study/manual/childrens-songbook/${hymnSlug(m[1])}?lang=eng` : hymnUrl(m[1], +m[3]);
   return `<a href="${esc(url)}">${esc(m[1])}</a> — ${m[2] ? "Children’s Songbook " : ""}no. ${esc(m[3])}${esc(m[4] || "")}`;
 };
-$("b-order").innerHTML = WARD.bulletin.program.map(([k,v,c]) => `<li class="${c||""}"><span>${esc(k)}</span><div>${progVal(v)}</div></li>`).join("");
+// Invocation and benediction show "By invitation" until names are given
+const progDefault = (k, v) => (!String(v || "").trim() && /^(invocation|benediction)$/i.test(k)) ? "By invitation" : v;
+$("b-order").innerHTML = WARD.bulletin.program.map(([k,v,c]) => `<li class="${c||""}"><span>${esc(k)}</span><div>${progVal(progDefault(k, v))}</div></li>`).join("");
 $("b-ann").innerHTML = WARD.bulletin.announcements.map(([t,p]) => `<article><h3>${esc(t)}</h3><p>${esc(p)}</p></article>`).join("");
 
 // Come, Follow Me — week runs Monday to Sunday
