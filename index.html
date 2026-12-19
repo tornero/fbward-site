@@ -303,26 +303,31 @@ const WARD = {
   facebookUrl: "https://www.facebook.com/groups/967868749899396",
   siteContact: "Elizabeth Hawkes and Shane Martin", // site administrators
   bulletin: {
-    date: "Sunday, December 13, 2026",
+    date: "Sunday, December 20, 2026 · Christmas sacrament meeting: “Unto Us a Savior Is Born”",
     program: [
-      ["Presiding", "Bishop Danny Waxter"],
-      ["Conducting", "Brother Isaac Ashment"],
-      ["Music leader", "Brother Jonathan Green"],
-      ["Accompanist", "Sister DeAnn Green"],
-      ["Opening hymn", "Angels We Have Heard on High — no. 203"],
-      ["Invocation", "Brother David Turner"],
-      ["Sacrament hymn", "’Tis Sweet to Sing the Matchless Love — no. 177", "sac"],
+      ["Opening hymn", "Oh, Come, All Ye Faithful — no. 202"],
+      ["Invocation", ""],
+      ["Sacrament hymn", "", "sac"],
       ["Administration of the sacrament", "By the holders of the priesthood", "sac"],
-      ["Speaker", "Sister Eyre, full-time missionary"],
-      ["Speaker", "Brother Seville Rubini"],
-      ["Intermediate hymn", "Away in a Manger — no. 206"],
-      ["Speaker", "Brother Daniel Peterson, high councilor"],
-      ["Closing hymn", "Silent Night — no. 204"],
-      ["Benediction", "Brother David Hesterman"]
+      ["Narration", "“The Promised Light” — David Hesterman"],
+      ["Speaker", "Jax Illu — “Sharing the Light of Christ”"],
+      ["Primary children", "I Am like a Star — Children’s Songbook no. 163"],
+      ["Narration", "“The Birth of the Savior” — David Hesterman"],
+      ["Primary children", "Still, Still, Still — no. 1207"],
+      ["Narration", "“Come and See” — David Hesterman"],
+      ["Speaker", "Christopher Inman — “Seeking the Savior Jesus Christ in a Busy World”"],
+      ["Ward choir", "With Wondering Awe — no. 210 (congregation joins on verse 4)"],
+      ["Narration", "“Heaven’s Greatest Gift” — David Hesterman"],
+      ["Speaker", "Bella Bullock — “The Gift of a Savior”"],
+      ["Ward choir", "One Small Babe"],
+      ["Narration", "“The Promise of Peace” — David Hesterman"],
+      ["Closing remarks", "Bishop Danny Waxter"],
+      ["Ward choir", "Silent Night — no. 204 (congregation joins on verse 3)"],
+      ["Benediction", ""]
     ],
     announcements: [
+      ["One-hour meeting this Sunday", "December 20 is a Churchwide one-hour sacrament meeting, so there are no second-hour classes."],
       ["Join the ward choir", "Choir practice is after church each Sunday in the room next to the library. “The song of the righteous is a prayer unto me” (D&C 25:12)."],
-      ["Stake Christmas concert tonight", "The Sugar Hill Choir presents “Born for All the World” at 7:00 p.m."],
       ["Book of Mormon class", "Wednesdays at 7:30 p.m. at the church."],
       ["Stake temple recommend interviews", "A member of the stake presidency is at the stake center every fast Sunday from 10:00 a.m. to 2:00 p.m. No appointment needed."],
       ["New Testament study begins", "Come, Follow Me moves to the New Testament on December 28."]
@@ -415,8 +420,10 @@ const hymnUrl = (t, n) => n >= 1000
   ? `https://www.churchofjesuschrist.org/study/music/hymns-for-home-and-church/${hymnSlug(t)}?lang=eng`
   : `https://www.churchofjesuschrist.org/study/manual/hymns/${HYMN_SLUGS[n] || hymnSlug(t)}?lang=eng`;
 const progVal = v => {
-  const m = String(v).match(/^(.+?)\s+—\s+no\.\s*(\d+)$/);
-  return m ? `<a href="${esc(hymnUrl(m[1], +m[2]))}">${esc(m[1])}</a> — no. ${esc(m[2])}` : esc(v);
+  const m = String(v).match(/^(.+?)\s+—\s+(Children[’']s Songbook\s+)?no\.\s*(\d+)(\s+\(.+\))?$/);
+  if (!m) return esc(v);
+  const url = m[2] ? `https://www.churchofjesuschrist.org/study/manual/childrens-songbook/${hymnSlug(m[1])}?lang=eng` : hymnUrl(m[1], +m[3]);
+  return `<a href="${esc(url)}">${esc(m[1])}</a> — ${m[2] ? "Children’s Songbook " : ""}no. ${esc(m[3])}${esc(m[4] || "")}`;
 };
 $("b-order").innerHTML = WARD.bulletin.program.map(([k,v,c]) => `<li class="${c||""}"><span>${esc(k)}</span><div>${progVal(v)}</div></li>`).join("");
 $("b-ann").innerHTML = WARD.bulletin.announcements.map(([t,p]) => `<article><h3>${esc(t)}</h3><p>${esc(p)}</p></article>`).join("");
