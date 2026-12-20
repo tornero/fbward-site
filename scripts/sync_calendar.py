@@ -6,6 +6,7 @@ Each event row: [date, start time (24h, "" = all day), title, scope, place, audi
 import json
 import re
 import sys
+import time
 import urllib.request
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -90,8 +91,19 @@ def clean_title(t):
 
 
 def main():
-    req = urllib.request.Request(FEED_URL, headers={"User-Agent": "fbward.org calendar sync"})
-    raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    raw = None
+    for attempt, wait in enumerate([0, 30, 90], 1):
+        time.sleep(wait)
+        try:
+            req = urllib.request.Request(FEED_URL, headers={"User-Agent": "fbward.org calendar sync"})
+            raw = urllib.request.urlopen(req, timeout=90).read().decode("utf-8", "replace")
+            break
+        except Exception as err:
+            print(f"Attempt {attempt} to reach the Church calendar failed: {err}")
+    if raw is None:
+        # The Church's server is sometimes slow; keep the current events and try again next run
+        print("::warning::Couldn't reach the Church calendar this run; the site keeps its current events.")
+        return
     lines = re.sub(r"\r?\n[ \t]", "", raw).splitlines()
 
     events, ev = [], None
