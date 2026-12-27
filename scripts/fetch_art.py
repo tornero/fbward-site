@@ -20,7 +20,7 @@ ART = [
     ("noahs-ark",       "Edward Hicks Noah's Ark 1846",             "Noah’s Ark",                      "Genesis 7:1"),
 ]
 API = "https://commons.wikimedia.org/w/api.php"
-UA = {"User-Agent": "fbward.org puzzle game (contact via github.com/tornero/fbward-site)"}
+UA = {"User-Agent": "FBWardPuzzle/1.0 (https://fbward.org; https://github.com/tornero/fbward-site) python-urllib", "Accept": "application/json"}
 OUT = Path("game/puzzle/art")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -28,8 +28,15 @@ OUT.mkdir(parents=True, exist_ok=True)
 def api(params):
     params = {**params, "format": "json", "formatversion": "2"}
     url = API + "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return json.load(r)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                body = r.read()
+            return json.loads(body)
+        except Exception as err:
+            print("API problem:", err, "|", locals().get("body", b"")[:300])
+            time.sleep(5)
+    raise SystemExit("Commons API unavailable")
 
 
 def strip(html):
