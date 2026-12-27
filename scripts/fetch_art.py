@@ -68,6 +68,9 @@ for aid, q, title, ref in ART:
         res = api({**common, "titles": q})
     else:
         res = api({**common, "generator": "search", "gsrsearch": q, "gsrnamespace": "6", "gsrlimit": "10"})
+    time.sleep(3)
+    if "query" not in res:
+        print("Empty result for", aid, json.dumps(res)[:400])
     pages = sorted(res.get("query", {}).get("pages", []), key=lambda p: p.get("index", 0))
     found = info_for(pages)
     candidates[aid] = found
