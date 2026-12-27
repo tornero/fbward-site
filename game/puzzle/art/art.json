@@ -13,6 +13,32 @@
   "page": "https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg"
  },
  {
+  "id": "children",
+  "title": "Jesus Blesses the Children",
+  "ref": "Mark 10:14",
+  "src": "art/children.jpg",
+  "w": 1708,
+  "h": 2154,
+  "artist": "Rijksmuseum",
+  "date": "1899",
+  "license": "CC0",
+  "file": "File:Fotoreproductie van Lasset die Kinder zu mir kommen door Bernard Plockhorst, RP-F-F00701-22.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fotoreproductie_van_Lasset_die_Kinder_zu_mir_kommen_door_Bernard_Plockhorst,_RP-F-F00701-22.jpg"
+ },
+ {
+  "id": "nativity",
+  "title": "The Shepherds Find Baby Jesus",
+  "ref": "Luke 2:16",
+  "src": "art/nativity.jpg",
+  "w": 2057,
+  "h": 1690,
+  "artist": "Gerard van Honthorst",
+  "date": "1622",
+  "license": "Public domain",
+  "file": "File:Gerard van Honthorst - Adoration of the Shepherds (1622).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_(1622).jpg"
+ },
+ {
   "id": "shepherds-angel",
   "title": "Angels Visit the Shepherds",
   "ref": "Luke 2:10–11",

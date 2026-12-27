@@ -11,70 +11,309 @@
    "license": "CC0"
   }
  ],
- "nativity": [],
- "temple-boy": [
+ "nativity": [
   {
-   "file": "File:Stamp of Ajman - 1969 - Colnect 302753 - Heinrich Hofmann Young Jesus in the temple.jpeg",
-   "w": 232,
-   "h": 348,
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/6/61/Stamp_of_Ajman_-_1969_-_Colnect_302753_-_Heinrich_Hofmann_Young_Jesus_in_the_temple.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "page": "https://commons.wikimedia.org/wiki/File:Stamp_of_Ajman_-_1969_-_Colnect_302753_-_Heinrich_Hofmann_Young_Jesus_in_the_temple.jpeg",
-   "artist": "Post of Ajman",
-   "date": "1969",
-   "license": "Public domain"
-  }
- ],
- "sermon-mount": [
-  {
-   "file": "File:Carl Bloch - The Sermon on the Mount.jpg",
-   "w": 6599,
-   "h": 7200,
-   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Carl_Bloch_-_The_Sermon_on_the_Mount.jpg/1920px-Carl_Bloch_-_The_Sermon_on_the_Mount.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "page": "https://commons.wikimedia.org/wiki/File:Carl_Bloch_-_The_Sermon_on_the_Mount.jpg",
-   "artist": "Carl Bloch",
-   "date": "1877-06-25",
+   "file": "File:Gerard van Honthorst - Adoration of the Shepherds (1622).jpg",
+   "w": 2057,
+   "h": 1690,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_%281622%29.jpg/1920px-Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_%281622%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_(1622).jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622",
    "license": "Public domain"
   },
   {
-   "file": "File:Bloch-SermonOnTheMount.jpg",
-   "w": 1377,
-   "h": 1545,
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/96/Bloch-SermonOnTheMount.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "page": "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMount.jpg",
-   "artist": "Carl Bloch",
-   "date": "1877",
+   "file": "File:Adoration of the shepherds, by Gerard van Honthorst.jpg",
+   "w": 3948,
+   "h": 3328,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Adoration_of_the_shepherds%2C_by_Gerard_van_Honthorst.jpg/1920px-Adoration_of_the_shepherds%2C_by_Gerard_van_Honthorst.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Adoration_of_the_shepherds,_by_Gerard_van_Honthorst.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622 date QS:P571,+1622-00-00T00:00:00Z/",
    "license": "Public domain"
   },
   {
-   "file": "File:Zikaron Mosheh = (Sikkaron Moshe) - Rabbi Moses Bloch ... - a biographical sketch with extracts of his sermons (IA zikaronmoshehsik00schriala).pdf",
-   "w": 931,
-   "h": 1350,
-   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Zikaron_Mosheh_%3D_%28Sikkaron_Moshe%29_-_Rabbi_Moses_Bloch_..._-_a_biographical_sketch_with_extracts_of_his_sermons_%28IA_zikaronmoshehsik00schriala%29.pdf/page1-500px-Zikaron_Mosheh_%3D_%28Sikkaron_Moshe%29_-_Rabbi_Moses_Bloch_..._-_a_biographical_sketch_with_extracts_of_his_sermons_%28IA_zikaronmoshehsik00schriala%29.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "page": "https://commons.wikimedia.org/wiki/File:Zikaron_Mosheh_%3D_(Sikkaron_Moshe)_-_Rabbi_Moses_Bloch_..._-_a_biographical_sketch_with_extracts_of_his_sermons_(IA_zikaronmoshehsik00schriala).pdf",
-   "artist": "Schreiber, Emanuel, 1852-1932",
+   "file": "File:Gerard van Honthorst - Adoration of the Shepherds - WGA11657.jpg",
+   "w": 1054,
+   "h": 900,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/0/01/Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_-_WGA11657.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_-_WGA11657.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622 date QS:P571,+1622-00-00T00:00:00Z/",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Gerard van Honthorst 001.jpg",
+   "w": 2024,
+   "h": 1614,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Gerard_van_Honthorst_001.jpg/1920px-Gerard_van_Honthorst_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_001.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622 date QS:P571,+1622-00-00T00:00:00Z/",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Adoration of the shepherds, by Gerard van HonthorstFXD.jpg",
+   "w": 3948,
+   "h": 3328,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Adoration_of_the_shepherds%2C_by_Gerard_van_HonthorstFXD.jpg/1920px-Adoration_of_the_shepherds%2C_by_Gerard_van_HonthorstFXD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Adoration_of_the_shepherds,_by_Gerard_van_HonthorstFXD.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622 date QS:P571,+1622-00-00T00:00:00Z/",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Honthorst - The Adoration of the Shepherds, 240601.jpg",
+   "w": 384,
+   "h": 650,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/27/Honthorst_-_The_Adoration_of_the_Shepherds%2C_240601.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Honthorst_-_The_Adoration_of_the_Shepherds,_240601.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "17 th  century date QS:P571,+1650-00-00T",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:The Adoration of the Shepherds .jpg",
+   "w": 491,
+   "h": 600,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/fc/The_Adoration_of_the_Shepherds_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Adoration_of_the_Shepherds_.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1632",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Gerrit van Honthorst - Adoration of the shepherds.jpg",
+   "w": 2057,
+   "h": 1691,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Gerrit_van_Honthorst_-_Adoration_of_the_shepherds.jpg/1920px-Gerrit_van_Honthorst_-_Adoration_of_the_shepherds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Gerrit_van_Honthorst_-_Adoration_of_the_shepherds.jpg",
+   "artist": "Gerard van Honthorst",
+   "date": "1622 date QS:P571,+1622-00-00T00:00:00Z/",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Adoration by the shepherds animated.gif",
+   "w": 720,
+   "h": 544,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Adoration_by_the_shepherds_animated.gif?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Adoration_by_the_shepherds_animated.gif",
+   "artist": "By Meta AI based on painting Adoration by the shepards of Gerard van Honthorst in 1622.",
+   "date": "1622",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Gerard van Honthorst — Adoration of the Shepherds.jpg",
+   "w": 1576,
+   "h": 1873,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/46/Gerard_van_Honthorst_%E2%80%94_Adoration_of_the_Shepherds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_%E2%80%94_Adoration_of_the_Shepherds.jpg",
+   "artist": "Matthias Stom",
+   "date": "between 1625 and 1649 date QS:P,+1650-00",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Honthorst - The Adoration of the Shepherds, 5391262.jpg",
+   "w": 2222,
+   "h": 1756,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Honthorst_-_The_Adoration_of_the_Shepherds%2C_5391262.jpg/1920px-Honthorst_-_The_Adoration_of_the_Shepherds%2C_5391262.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Honthorst_-_The_Adoration_of_the_Shepherds,_5391262.jpg",
+   "artist": "Gerard van Honthorst",
    "date": "",
    "license": "Public domain"
   },
   {
-   "file": "File:Bloch-SermonOnTheMountcropped2.JPG",
-   "w": 533,
-   "h": 251,
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/df/Bloch-SermonOnTheMountcropped2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "page": "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMountcropped2.JPG",
-   "artist": "Carl Bloch",
-   "date": "1877",
+   "file": "File:Stamp of Ajman - 1968 - Colnect 461207 - Adoration of the shepherds - by Gerard van Honthorst.jpeg",
+   "w": 979,
+   "h": 1024,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Stamp_of_Ajman_-_1968_-_Colnect_461207_-_Adoration_of_the_shepherds_-_by_Gerard_van_Honthorst.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Stamp_of_Ajman_-_1968_-_Colnect_461207_-_Adoration_of_the_shepherds_-_by_Gerard_van_Honthorst.jpeg",
+   "artist": "Post of Ajman",
+   "date": "1968",
    "license": "Public domain"
   },
   {
-   "file": "File:Bloch-SermonOnTheMountcropped.jpg",
-   "w": 83,
-   "h": 227,
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/83/Bloch-SermonOnTheMountcropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "page": "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMountcropped.jpg",
-   "artist": "Carl Bloch",
-   "date": "1877",
+   "file": "File:Stamp of Ajman - 1968 - Colnect 651802 - Adoration of the shepherds - by Gerard van Honthorst.jpeg",
+   "w": 737,
+   "h": 1024,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/42/Stamp_of_Ajman_-_1968_-_Colnect_651802_-_Adoration_of_the_shepherds_-_by_Gerard_van_Honthorst.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Stamp_of_Ajman_-_1968_-_Colnect_651802_-_Adoration_of_the_shepherds_-_by_Gerard_van_Honthorst.jpeg",
+   "artist": "Post of Ajman",
+   "date": "1968",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Stamp of Manama 1968 Adoration-of-the-Shepherds-by-Gerard-Van-Honthorst (1).jpg",
+   "w": 253,
+   "h": 348,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/93/Stamp_of_Manama_1968_Adoration-of-the-Shepherds-by-Gerard-Van-Honthorst_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Stamp_of_Manama_1968_Adoration-of-the-Shepherds-by-Gerard-Van-Honthorst_(1).jpg",
+   "artist": "Unknown author Unknown author",
+   "date": "1968-12-15",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Stamp of Ras al-Khaimah-1968-Adoration-of-the-Shepherds-by-Gerrit-van-Honthorst (1).jpg",
+   "w": 364,
+   "h": 576,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Stamp_of_Ras_al-Khaimah-1968-Adoration-of-the-Shepherds-by-Gerrit-van-Honthorst_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Stamp_of_Ras_al-Khaimah-1968-Adoration-of-the-Shepherds-by-Gerrit-van-Honthorst_(1).jpg",
+   "artist": "Unknown author Unknown author",
+   "date": "1968-12-10",
    "license": "Public domain"
   }
  ],
- "bethesda": []
+ "temple-boy": [],
+ "bethesda": [
+  {
+   "file": "File:Artus Wolffort - Christ healing the lame at the pool of Bethesda.jpg",
+   "w": 2835,
+   "h": 1912,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Artus_Wolffort_-_Christ_healing_the_lame_at_the_pool_of_Bethesda.jpg/1920px-Artus_Wolffort_-_Christ_healing_the_lame_at_the_pool_of_Bethesda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Artus_Wolffort_-_Christ_healing_the_lame_at_the_pool_of_Bethesda.jpg",
+   "artist": "Artus Wolffort",
+   "date": "between 1601 and 1650 date QS:P571,+1650",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Pedro Orrente - Christ Healing the Sick at the Pool of Bethesda - KHM Vienna.jpg",
+   "w": 4032,
+   "h": 3024,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Pedro_Orrente_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda_-_KHM_Vienna.jpg/1920px-Pedro_Orrente_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda_-_KHM_Vienna.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Pedro_Orrente_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda_-_KHM_Vienna.jpg",
+   "artist": "Pedro Orrente",
+   "date": "between circa 1615 and circa 1620 date Q",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Pedro Orrente - Christ Healing the Sick at the Pool of Bethesda.jpg",
+   "w": 1471,
+   "h": 1028,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Pedro_Orrente_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Pedro_Orrente_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda.jpg",
+   "artist": "Pedro Orrente",
+   "date": "between circa 1615 and circa 1620 date Q",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Christ healing the lame at the pool of Bethesda. Wellcome L0075725.jpg",
+   "w": 6004,
+   "h": 6400,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075725.jpg/1920px-Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075725.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075725.jpg",
+   "artist": "",
+   "date": "",
+   "license": "CC BY 4.0"
+  },
+  {
+   "file": "File:Christ healing the lame at the pool of Bethesda. Wellcome L0075739.jpg",
+   "w": 4198,
+   "h": 7296,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075739.jpg/1920px-Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075739.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Christ_healing_the_lame_at_the_pool_of_Bethesda._Wellcome_L0075739.jpg",
+   "artist": "",
+   "date": "",
+   "license": "CC BY 4.0"
+  },
+  {
+   "file": "File:Rembrandt Christ Healing the Sick.jpg",
+   "w": 800,
+   "h": 580,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/0/04/Rembrandt_Christ_Healing_the_Sick.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Rembrandt_Christ_Healing_the_Sick.jpg",
+   "artist": "Rembrandt",
+   "date": "circa 1646-1650",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Veronese - After - 1922.2243 - Christ Healing the Sick at the Pool of Bethesda.jpg",
+   "w": 1750,
+   "h": 3000,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/36/Veronese_-_After_-_1922.2243_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Veronese_-_After_-_1922.2243_-_Christ_Healing_the_Sick_at_the_Pool_of_Bethesda.jpg",
+   "artist": "Paolo Veronese",
+   "date": "",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Artus Wolffort - Christ at the Pool of Bethesda.jpg",
+   "w": 2008,
+   "h": 1373,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Artus_Wolffort_-_Christ_at_the_Pool_of_Bethesda.jpg/1920px-Artus_Wolffort_-_Christ_at_the_Pool_of_Bethesda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Artus_Wolffort_-_Christ_at_the_Pool_of_Bethesda.jpg",
+   "artist": "Artus Wolffort",
+   "date": "first half of 17 th  century date QS:P57",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Christus geneest de zieke van Betzata (Bethesda), RP-P-2015-17-35-4.jpg",
+   "w": 1000,
+   "h": 1324,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/99/Christus_geneest_de_zieke_van_Betzata_%28Bethesda%29%2C_RP-P-2015-17-35-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:Christus_geneest_de_zieke_van_Betzata_(Bethesda),_RP-P-2015-17-35-4.jpg",
+   "artist": "Rijksmuseum",
+   "date": "1629",
+   "license": "CC0"
+  },
+  {
+   "file": "File:Petka-1287 mozaik-Jezus ozdravlja.jpg",
+   "w": 3968,
+   "h": 2976,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Petka-1287_mozaik-Jezus_ozdravlja.jpg/1920px-Petka-1287_mozaik-Jezus_ozdravlja.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Petka-1287_mozaik-Jezus_ozdravlja.jpg",
+   "artist": "Stebunik",
+   "date": "2011-08-29 12:29:46",
+   "license": "CC BY 4.0"
+  },
+  {
+   "file": "File:De zieken bij de vijver van Bethesda, RP-T-1948-369.jpg",
+   "w": 3258,
+   "h": 6156,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/De_zieken_bij_de_vijver_van_Bethesda%2C_RP-T-1948-369.jpg/1920px-De_zieken_bij_de_vijver_van_Bethesda%2C_RP-T-1948-369.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:De_zieken_bij_de_vijver_van_Bethesda,_RP-T-1948-369.jpg",
+   "artist": "Rijksmuseum",
+   "date": "between 1630 and 1684 date QS:P,+1650-00",
+   "license": "CC0"
+  },
+  {
+   "file": "File:De genezing van de lamme van Bethesda., SK-A-4892.jpg",
+   "w": 7118,
+   "h": 5382,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/De_genezing_van_de_lamme_van_Bethesda.%2C_SK-A-4892.jpg/1920px-De_genezing_van_de_lamme_van_Bethesda.%2C_SK-A-4892.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:De_genezing_van_de_lamme_van_Bethesda.,_SK-A-4892.jpg",
+   "artist": "Rijksmuseum",
+   "date": "moet gelezen worden als \"17 mei 1575\")",
+   "license": "CC0"
+  },
+  {
+   "file": "File:RembrandtHeal.jpg",
+   "w": 700,
+   "h": 505,
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/20/RembrandtHeal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:RembrandtHeal.jpg",
+   "artist": "Rembrandt",
+   "date": "circa 1646-1650",
+   "license": "Public domain"
+  },
+  {
+   "file": "File:Die Krankenheilung am Teich von Bethesda (SM 4412z).png",
+   "w": 4396,
+   "h": 3640,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Die_Krankenheilung_am_Teich_von_Bethesda_%28SM_4412z%29.png/1920px-Die_Krankenheilung_am_Teich_von_Bethesda_%28SM_4412z%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Die_Krankenheilung_am_Teich_von_Bethesda_(SM_4412z).png",
+   "artist": "Fenzoni, Ferraù Ferraù Fenzoni",
+   "date": "circa 1600 date QS:P571,+1600-00-00T00:0",
+   "license": "PDM-owner"
+  },
+  {
+   "file": "File:Christus geneest de zieke van Betzata (Bethesda), RP-P-1988-297-82.jpg",
+   "w": 5604,
+   "h": 4318,
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Christus_geneest_de_zieke_van_Betzata_%28Bethesda%29%2C_RP-P-1988-297-82.jpg/1920px-Christus_geneest_de_zieke_van_Betzata_%28Bethesda%29%2C_RP-P-1988-297-82.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Christus_geneest_de_zieke_van_Betzata_(Bethesda),_RP-P-1988-297-82.jpg",
+   "artist": "Rijksmuseum",
+   "date": "1572",
+   "license": "CC0"
+  }
+ ]
 }
