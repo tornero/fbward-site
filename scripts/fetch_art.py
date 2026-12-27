@@ -26,7 +26,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def api(params):
-    params = {**params, "format": "json", "formatversion": "2"}
+    params = {"action": "query", **params, "format": "json", "formatversion": "2"}
     url = API + "?" + urllib.parse.urlencode(params)
     for attempt in range(3):
         try:
