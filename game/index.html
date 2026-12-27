@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light my path</title>
+<meta name="claude:search" content="A rolling-ball game for learning Bible verses. The player drags a finger to steer a marble along raised paths, over a lagoon, a canyon or a night forest, and picks the path whose sign holds the missing word. Wrong words crumble. Includes twelve King James verses, three difficulty levels, a choice of recorded reading voices, stars, and a form to add your own verses. Similar to a marble run, tilt maze or fill-in-the-blank memory verse game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#23303a;--paper:#fff8ea;--sand:#ffe3b0;--coral:#d93a2b;--sea:#0f8791;--soft:#5b6770}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sea);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--coral);color:#fff;font:400 21px/1 "Lilita One",Nunito,sans-serif;padding:14px 26px;box-shadow:0 4px 0 #982317}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #982317}
+.alt{background:var(--sand);padding:10px 18px;font-weight:800}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game board"></canvas>
+
+<style>
+#home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#home header{height:40vh;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;color:#fff}
+#home h1{font-size:clamp(46px,13vw,76px);text-shadow:0 4px 0 #075058,0 0 2px #075058}
+#home header p{margin:12px 0 0;max-width:19em;background:#075058;border-radius:12px;padding:6px 14px}
+#sheet{background:var(--paper);border-radius:28px 28px 0 0;padding:24px max(16px,calc(50vw - 340px)) 40px;min-height:60vh}
+#sheet h2{font-size:26px;margin:26px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sand);border-radius:16px;padding:4px}
+.seg button{background:none;font-weight:800}
+.seg [aria-pressed=true]{background:var(--sea);color:#fff}
+#dnote{margin:8px 2px 0;font-size:15px;color:var(--soft);min-height:3em;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#balls{display:flex;gap:6px}
+#balls button{width:48px;height:48px;border-radius:50%;background:none;display:grid;place-items:center}
+#balls i{width:34px;height:34px;border-radius:50%;box-shadow:inset -5px -6px 0 #0003,inset 5px 5px 0 #fff6}
+#balls [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#sw{background:var(--sand);padding:0 16px;font-weight:800}
+#sw[aria-pressed=true]{background:var(--sea);color:#fff}
+#voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#voices button{background:#fff;padding:8px 14px;text-align:left;box-shadow:0 2px 0 #e6d3ac;line-height:1.25}
+#voices b{font:400 19px/1.2 "Lilita One",Nunito,sans-serif;display:block}#voices span{font-size:14px;color:var(--soft)}
+#voices [aria-pressed=true]{background:var(--sea);color:#fff}#voices [aria-pressed=true] span{color:#fff}
+#vnote{margin:8px 2px 0;font-size:15px;color:var(--soft)}
+#list{display:grid;gap:8px}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;width:100%;background:#fff;padding:10px 14px;box-shadow:0 2px 0 #e6d3ac}
+.lv b{font:400 20px/1.2 "Lilita One",Nunito,sans-serif;display:block}
+.lv span{display:block;font-size:14px;line-height:1.35;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stars{display:flex;gap:2px}.stars svg{width:22px;height:22px;fill:#e4d9c2}.stars .on{fill:#e58a00}
+.mine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.mine .del{background:none;text-decoration:underline;font-size:14px;padding:0 8px}
+</style>
+<main id="home">
+ <header><h1>Light my path</h1><p>Roll the ball. Find the missing words.</p></header>
+ <div id="sheet">
+  <button class="go" id="play" style="width:100%"></button>
+  <h2>How tricky?</h2>
+  <div class="seg" id="diff"></div><p id="dnote"></p>
+  <div class="row"><div id="balls" role="group" aria-label="Ball color"></div><button id="sw">Read words aloud</button></div>
+  <h2>Who reads to you?</h2>
+  <div id="voices" role="group" aria-label="Reading voice"></div><p id="vnote" role="status">Tap a voice to hear it.</p>
+  <h2>Pick a verse</h2><div id="list"></div>
+  <h2>Your verses</h2><div id="mine" style="display:grid;gap:8px"></div>
+  <button class="alt" id="add" style="margin-top:10px">Add a verse</button>
+  <p><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:#075058;font-weight:800">Back to the ward website</a></p>
+  <p style="font-size:14px;color:var(--soft)">Built-in verses are from the King James Version. Stars and your own verses are saved on this device only. Verses you add are read by your device’s own voice.</p>
+ </div>
+</main>
+
+<style>
+#hud{position:fixed;top:0;left:0;right:0;padding:10px;pointer-events:none;display:grid;justify-items:center;gap:8px}
+#card{width:100%;max-width:620px;background:var(--paper);border-radius:18px;padding:8px 10px 10px;box-shadow:0 4px 0 #0003;pointer-events:auto}
+#card .row{flex-wrap:nowrap}
+#card strong{font:400 19px/1 "Lilita One",Nunito,sans-serif;text-align:center}
+#card button{background:var(--sand);width:44px;padding:0;display:grid;place-items:center;flex:none}
+#card svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.verse{margin:6px 4px 0;font-size:17px;line-height:1.5;text-align:center;text-wrap:pretty}
+.bl{display:inline-block;min-width:3em;border-bottom:3px solid #c9b48a;line-height:1.25}
+.bl.now{background:var(--sand);border-color:var(--coral);border-radius:6px 6px 0 0}
+.bl.ok{min-width:0;border:0;color:var(--coral);font-weight:800}
+#msg{background:var(--ink);color:#fff;border-radius:12px;padding:6px 16px;opacity:0;transition:opacity .2s;text-align:center}
+#msg.on{opacity:1}
+</style>
+<section id="hud" hidden>
+ <div id="card"><div class="row">
+  <button id="back" aria-label="Back to verses"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <strong id="ref"></strong>
+  <button id="hear" aria-label="Hear the words again"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+ </div><p class="verse" id="vt"></p></div>
+ <div id="msg" role="status"></div>
+</section>
+
+<style>
+.pop{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow-y:auto;background:#0b2f3680}
+.pop>div{width:100%;max-width:520px;background:var(--paper);border-radius:26px;padding:26px 20px;text-align:center;box-shadow:0 6px 0 #0003}
+.pop h2{font-size:34px}.pop .verse{font-size:21px;margin:14px 0 20px}
+.pop .row{justify-content:center}
+#done .stars{justify-content:center;margin:12px 0}#done .stars svg{width:52px;height:52px}
+#edit>div{text-align:left}#edit label{display:block;font-weight:800;margin:14px 0 4px}
+#edit input,#edit textarea{width:100%;font-size:17px;border:2px solid #d9c59c;border-radius:12px;padding:10px;background:#fff;-webkit-user-select:text;user-select:text}
+#toks{display:flex;flex-wrap:wrap;gap:6px}#toks button{background:#fff;padding:0 12px;border:2px solid #d9c59c}
+#toks [aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+#err{color:var(--coral);min-height:1.5em;margin:8px 0}
+</style>
+<section class="pop" id="ready" hidden><div><h2 id="rr"></h2><p class="verse" id="rv"></p>
+ <p>Read it together first. Then drag anywhere to roll.</p>
+ <div class="row"><button class="alt" id="rh">Hear it</button><button class="go" id="rg">Roll!</button></div></div></section>
+<section class="pop" id="done" hidden><div><h2 id="dh"></h2><div class="stars" id="ds"></div><p class="verse" id="dv"></p><p id="dn"></p>
+ <div class="row"><button class="alt" id="dl">All verses</button><button class="alt" id="da">Play again</button><button class="go" id="dx">Next verse</button></div></div></section>
+<section class="pop" id="edit" hidden><div><h2>Add a verse</h2>
+ <label for="er">Where is it from?</label><input id="er" placeholder="Psalm 100:1" maxlength="40" autocomplete="off">
+ <label for="et">Type the verse</label><textarea id="et" rows="4" maxlength="400"></textarea>
+ <label>Tap the words to leave out (up to 8)</label><div id="toks"></div>
+ <label for="ew">Trick words, with commas between (optional)</label><input id="ew" placeholder="We'll pick some if you skip this" autocomplete="off">
+ <p id="err" role="alert"></p>
+ <div class="row"><button class="alt" id="ex">Cancel</button><button class="go" id="es">Save verse</button></div></div></section>
+
+<script>
+{
+/* ---------- verses: [right word|trick word|trick word] ---------- */
+const VERSES=[
+['Psalm 46:10, first part','Be [still|loud|quick], and [know|guess|hope] that I am [God|king|here].'],
+['Genesis 1:1','In the [beginning|morning|garden] God created the [heaven|ocean|forest] and the [earth|moon|city].'],
+['Psalm 23:1','The LORD is my [shepherd|soldier|teacher]; I shall not [want|sleep|run].'],
+['1 John 4:19','We [love|thank|follow] him, because he [first|always|gently] [loved|found|made] us.'],
+['Psalm 56:3','What time I am [afraid|hungry|happy], I will [trust|hide|sing] in [thee|them|gold].'],
+['Psalm 119:105','Thy [word|hand|song] is a [lamp|sword|river] unto my [feet|eyes|hands], and a [light|gate|map] unto my [path|house|boat].'],
+['Philippians 4:13','I can do [all|some|many] things through [Christ|Peter|David] which [strengtheneth|followeth|remembereth] me.'],
+['Psalm 118:24','This is the [day|hour|road] which the LORD hath made; we will [rejoice|rest|wait] and be [glad|quiet|strong] in it.'],
+['Proverbs 3:5','[Trust|Sing|Rest] in the LORD with all thine [heart|house|hands]; and [lean|walk|look] not unto thine own [understanding|strength|treasure].'],
+['Ephesians 4:32',"And be ye [kind|brave|fair] one to another, [tenderhearted|lighthearted|coldhearted], [forgiving|teaching|helping] one another, even as God for Christ's sake hath [forgiven|chosen|called] you."],
+['Joshua 1:9','Have not I commanded thee? Be [strong|gentle|quiet] and of a good [courage|temper|voice]; be not [afraid|asleep|late], neither be thou dismayed: for the LORD thy God is [with|above|behind] thee whithersoever thou [goest|sleepest|hidest].'],
+['John 3:16','For God so [loved|made|saw] the [world|sky|sea], that he gave his only begotten [Son|lamb|gift], that whosoever [believeth|runneth|singeth] in him should not [perish|worry|wander], but have everlasting [life|gold|sleep].']
+].map(([ref,text])=>({id:ref,ref,text}));
+const POOL='river mountain bread garden stone water temple mercy peace king servant angel tree fish boat silver harvest morning desert house sword crown song bird lion gentle quiet hungry brave tall walk sing build carry listen gather follow wander sleep climb whisper'.split(' ');
+const DIFF={easy:{n:'Easy',lanes:2,max:3,hw:56,lane:46,acc:480,rail:1,obs:0,hint:20,t:'Two paths, and rails so the ball can’t fall off. If you’re stuck for 20 seconds, the right path lights up.'},
+ medium:{n:'Medium',lanes:3,max:8,hw:44,lane:38,acc:640,rail:0,obs:1,t:'Three paths, no rails, and a few holes and sliding stones.'},
+ hard:{n:'Hard',lanes:3,max:8,hw:33,lane:31,acc:780,rail:0,obs:2,t:'Skinny paths, a faster ball, and something in the way every time.'}};
+const BALLS=['#e8402f','#2b6be0','#f0a400','#1f9d55'];
+const WORLDS=[
+ {g:'#17a2a8',g2:'#0f8791',top:'#ffe3b0',lit:'#fff6cf',side:'#c4854a',line:'#e9c386',kind:'palm'},
+ {g:'#d4683f',g2:'#bb5230',top:'#ffe9c9',lit:'#fffbe6',side:'#8a3a28',line:'#ecc79a',kind:'cactus'},
+ {g:'#15554a',g2:'#0d4238',top:'#b9dccb',lit:'#fff0b0',side:'#42796a',line:'#93c2ae',kind:'pine'}];
+
+/* ---------- saved things ---------- */
+const $=i=>document.getElementById(i),KEY='light-my-path';
+let S={diff:'easy',ball:0,read:true,voice:'heart',stars:{},mine:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const all=()=>VERSES.concat(S.mine);
+const plain=t=>t.replace(/\[([^\]|]+)[^\]]*\]/g,'$1');
+
+/* ---------- sound ---------- */
+let ac;
+function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(fs,gap=.09,type='sine',vol=.16,len=.3){if(!ac)return;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}
+const canTalk='speechSynthesis' in window;
+const VOICES={heart:['Heart','American woman'],michael:['Michael','American man'],emma:['Emma','British woman'],george:['George','British man'],device:['Device voice','Built into your device']};
+/* CLIPS[voice-verse][clip] = [start, length] in seconds inside voice/<voice>-<verse>.mp3 */
+const CLIPS={
+"heart-0":{"full":[0.2,4.062],"again":[4.512,1.209],"q0":[5.971,0.592],"w:still":[6.813,0.619],"w:loud":[7.682,0.653],"w:quick":[8.585,0.609],"q1":[9.444,1.068],"w:know":[10.762,0.539],"w:guess":[11.551,0.662],"w:hope":[12.464,0.602],"q2":[13.316,1.809],"w:god":[15.374,0.68],"w:king":[16.304,0.59],"w:here":[17.144,0.553]},
+"heart-1":{"full":[0.2,5.093],"again":[5.543,1.209],"q0":[7.002,0.612],"w:beginning":[7.864,0.701],"w:morning":[8.815,0.653],"w:garden":[9.718,0.699],"q1":[10.667,1.994],"w:heaven":[12.911,0.598],"w:ocean":[13.759,0.702],"w:forest":[14.711,0.741],"q2":[15.703,2.762],"w:earth":[18.714,0.605],"w:moon":[19.569,0.636],"w:city":[20.455,0.599]},
+"heart-2":{"full":[0.2,4.856],"again":[5.306,1.209],"q0":[6.765,1.155],"w:shepherd":[8.17,0.684],"w:soldier":[9.104,0.749],"w:teacher":[10.102,0.718],"q1":[11.07,0.973],"w:want":[12.293,0.612],"w:sleep":[13.155,0.656],"w:run":[14.062,0.568]},
+"heart-3":{"full":[0.2,4.779],"again":[5.229,1.209],"q0":[6.687,0.561],"w:love":[7.499,0.625],"w:thank":[8.374,0.636],"w:follow":[9.259,0.676],"q1":[10.186,1.42],"w:first":[11.856,0.703],"w:always":[12.809,0.737],"w:gently":[13.797,0.732],"q2":[14.779,1.82],"w:loved":[16.849,0.652],"w:found":[17.751,0.648],"w:made":[18.649,0.627]},
+"heart-4":{"full":[0.2,4.964],"again":[5.414,1.209],"q0":[6.873,1.097],"w:afraid":[8.221,0.755],"w:hungry":[9.225,0.695],"w:happy":[10.17,0.67],"q1":[11.09,1.872],"w:trust":[13.212,0.674],"w:hide":[14.135,0.623],"w:sing":[15.008,0.601],"q2":[15.859,2.522],"w:thee":[18.631,0.568],"w:them":[19.45,0.541],"w:gold":[20.24,0.672]},
+"heart-5":{"full":[0.2,7.173],"again":[7.623,1.209],"q0":[9.082,0.577],"w:word":[9.909,0.648],"w:hand":[10.806,0.628],"w:song":[11.684,0.609],"q1":[12.543,1.068],"w:lamp":[13.861,0.622],"w:sword":[14.733,0.613],"w:river":[15.597,0.578],"q2":[16.424,1.82],"w:feet":[18.495,0.617],"w:eyes":[19.362,0.671],"w:hands":[20.283,0.708],"q3":[21.241,2.646],"w:light":[24.137,0.625],"w:gate":[25.012,0.651],"w:map":[25.913,0.611],"q4":[26.774,3.379],"w:path":[30.404,0.61],"w:house":[31.264,0.642],"w:boat":[32.156,0.623]},
+"heart-6":{"full":[0.2,5.236],"again":[5.686,1.209],"q0":[7.145,0.856],"w:all":[8.251,0.536],"w:some":[9.037,0.549],"w:many":[9.835,0.644],"q1":[10.729,1.427],"w:christ":[12.405,0.687],"w:peter":[13.342,0.627],"w:david":[14.219,0.648],"q2":[15.117,2.09],"w:strengtheneth":[17.457,0.961],"w:followeth":[18.668,0.788],"w:remembereth":[19.706,0.859]},
+"heart-7":{"full":[0.2,7.53],"again":[7.98,1.209],"q0":[9.438,0.879],"w:day":[10.567,0.565],"w:hour":[11.383,0.601],"w:road":[12.233,0.642],"q1":[13.126,0.689],"w:rejoice":[14.065,0.821],"w:rest":[15.136,0.633],"w:wait":[16.019,0.625],"q2":[16.894,1.52],"w:glad":[18.665,0.624],"w:quiet":[19.539,0.673],"w:strong":[20.462,0.704]},
+"heart-8":{"full":[0.2,7.026],"again":[7.476,1.209],"w:trust":[8.935,0.674],"w:sing":[9.859,0.601],"w:rest":[10.71,0.633],"q1":[11.593,1.817],"w:heart":[13.66,0.614],"w:house":[14.524,0.642],"w:hands":[15.416,0.708],"q2":[16.374,0.537],"w:lean":[17.16,0.644],"w:walk":[18.055,0.614],"w:look":[18.919,0.587],"q3":[19.757,1.722],"w:understanding":[21.728,0.974],"w:strength":[22.952,0.753],"w:treasure":[23.955,0.653]},
+"heart-9":{"full":[0.2,9.58],"again":[10.03,1.209],"q0":[11.489,0.864],"w:kind":[12.603,0.644],"w:brave":[13.497,0.728],"w:fair":[14.475,0.576],"q1":[15.3,1.64],"w:tenderhearted":[17.191,0.91],"w:lighthearted":[18.351,0.878],"w:coldhearted":[19.479,0.826],"q2":[20.555,2.608],"w:forgiving":[23.413,0.742],"w:teaching":[24.406,0.727],"w:helping":[25.382,0.697],"q3":[26.33,6.527],"w:forgiven":[33.107,0.717],"w:chosen":[34.074,0.7],"w:called":[35.024,0.641]},
+"heart-10":{"full":[0.2,12.527],"again":[12.977,1.209],"q0":[14.436,0.592],"w:strong":[15.278,0.704],"w:gentle":[16.232,0.721],"w:quiet":[17.203,0.673],"q1":[18.126,1.427],"w:courage":[19.804,0.73],"w:temper":[20.784,0.692],"w:voice":[21.726,0.667],"q2":[22.643,0.733],"w:afraid":[23.626,0.755],"w:asleep":[24.631,0.742],"w:late":[25.623,0.633],"q3":[26.506,1.603],"w:with":[28.359,0.539],"w:above":[29.148,0.678],"w:behind":[30.076,0.739],"q4":[31.065,3.188],"w:goest":[34.503,0.705],"w:sleepest":[35.458,0.839],"w:hidest":[36.547,0.732]},
+"heart-11":{"full":[0.2,11.198],"again":[11.648,1.209],"q0":[13.106,1.014],"w:loved":[14.37,0.652],"w:made":[15.272,0.627],"w:saw":[16.149,0.577],"q1":[16.976,1.454],"w:world":[18.68,0.673],"w:sky":[19.603,0.645],"w:sea":[20.498,0.587],"q2":[21.335,3.683],"w:son":[25.268,0.597],"w:lamb":[26.115,0.623],"w:gift":[26.988,0.626],"q3":[27.864,5.116],"w:believeth":[33.23,0.761],"w:runneth":[34.242,0.666],"w:singeth":[35.158,0.686],"q4":[36.094,6.821],"w:perish":[43.165,0.692],"w:worry":[44.107,0.598],"w:wander":[44.956,0.67],"q5":[45.876,8.783],"w:life":[54.909,0.668],"w:gold":[55.827,0.672],"w:sleep":[56.749,0.656]},
+"michael-0":{"full":[0.2,4.597],"again":[5.047,1.32],"q0":[6.617,0.663],"w:still":[7.53,0.674],"w:loud":[8.454,0.73],"w:quick":[9.434,0.681],"q1":[10.364,1.176],"w:know":[11.791,0.66],"w:guess":[12.701,0.687],"w:hope":[13.638,0.631],"q2":[14.519,1.934],"w:god":[16.703,0.722],"w:king":[17.675,0.636],"w:here":[18.561,0.598]},
+"michael-1":{"full":[0.2,5.527],"again":[5.977,1.32],"q0":[7.547,0.701],"w:beginning":[8.498,0.841],"w:morning":[9.589,0.747],"w:garden":[10.586,0.749],"q1":[11.586,2.031],"w:heaven":[13.867,0.732],"w:ocean":[14.849,0.781],"w:forest":[15.88,0.802],"q2":[16.932,2.83],"w:earth":[20.012,0.672],"w:moon":[20.934,0.706],"w:city":[21.891,0.73]},
+"michael-2":{"full":[0.2,5.282],"again":[5.731,1.32],"q0":[7.301,1.322],"w:shepherd":[8.873,0.807],"w:soldier":[9.93,0.861],"w:teacher":[11.041,0.778],"q1":[12.07,1.087],"w:want":[13.407,0.702],"w:sleep":[14.359,0.751],"w:run":[15.36,0.637]},
+"michael-3":{"full":[0.2,5.278],"again":[5.728,1.32],"q0":[7.298,0.603],"w:love":[8.151,0.669],"w:thank":[9.07,0.704],"w:follow":[10.024,0.785],"q1":[11.059,1.603],"w:first":[12.912,0.76],"w:always":[13.922,0.884],"w:gently":[15.056,0.824],"q2":[16.13,1.952],"w:loved":[18.332,0.739],"w:found":[19.321,0.779],"w:made":[20.35,0.697]},
+"michael-4":{"full":[0.2,5.63],"again":[6.08,1.32],"q0":[7.65,1.243],"w:afraid":[9.143,0.84],"w:hungry":[10.233,0.783],"w:happy":[11.266,0.731],"q1":[12.247,2.113],"w:trust":[14.611,0.752],"w:hide":[15.613,0.718],"w:sing":[16.581,0.661],"q2":[17.492,2.995],"w:thee":[20.736,0.654],"w:them":[21.64,0.629],"w:gold":[22.519,0.755]},
+"michael-5":{"full":[0.2,8.509],"again":[8.959,1.32],"q0":[10.529,0.633],"w:word":[11.412,0.734],"w:hand":[12.396,0.705],"w:song":[13.351,0.708],"q1":[14.309,1.252],"w:lamp":[15.811,0.725],"w:sword":[16.787,0.755],"w:river":[17.792,0.659],"q2":[18.701,2.087],"w:feet":[21.038,0.717],"w:eyes":[22.005,0.73],"w:hands":[22.985,0.772],"q3":[24.007,2.929],"w:light":[27.186,0.673],"w:gate":[28.109,0.704],"w:map":[29.063,0.657],"q4":[29.97,3.962],"w:path":[34.182,0.618],"w:house":[35.049,0.668],"w:boat":[35.968,0.663]},
+"michael-6":{"full":[0.2,5.667],"again":[6.117,1.32],"q0":[7.686,1.008],"w:all":[8.944,0.63],"w:some":[9.824,0.624],"w:many":[10.699,0.675],"q1":[11.624,1.773],"w:christ":[13.647,0.781],"w:peter":[14.678,0.657],"w:david":[15.585,0.773],"q2":[16.608,2.453],"w:strengtheneth":[19.311,1.074],"w:followeth":[20.635,0.9],"w:remembereth":[21.785,0.936]},
+"michael-7":{"full":[0.2,8.494],"again":[8.944,1.32],"q0":[10.514,1.031],"w:day":[11.795,0.639],"w:hour":[12.684,0.662],"w:road":[13.596,0.746],"q1":[14.591,0.798],"w:rejoice":[15.639,0.941],"w:rest":[16.83,0.705],"w:wait":[17.785,0.674],"q2":[18.71,1.73],"w:glad":[20.69,0.696],"w:quiet":[21.636,0.703],"w:strong":[22.588,0.788]},
+"michael-8":{"full":[0.2,7.549],"again":[7.999,1.32],"w:trust":[9.569,0.752],"w:sing":[10.571,0.661],"w:rest":[11.482,0.705],"q1":[12.437,2.123],"w:heart":[14.81,0.714],"w:house":[15.774,0.668],"w:hands":[16.693,0.772],"q2":[17.715,0.573],"w:lean":[18.538,0.705],"w:walk":[19.492,0.709],"w:look":[20.452,0.674],"q3":[21.376,1.808],"w:understanding":[23.434,1.075],"w:strength":[24.759,0.803],"w:treasure":[25.812,0.777]},
+"michael-9":{"full":[0.2,10.481],"again":[10.931,1.32],"q0":[12.501,1.004],"w:kind":[13.754,0.74],"w:brave":[14.744,0.78],"w:fair":[15.774,0.671],"q1":[16.695,1.933],"w:tenderhearted":[18.879,1.004],"w:lighthearted":[20.133,0.946],"w:coldhearted":[21.329,0.973],"q2":[22.552,2.937],"w:forgiving":[25.739,0.899],"w:teaching":[26.888,0.829],"w:helping":[27.967,0.789],"q3":[29.006,7.16],"w:forgiven":[36.416,0.902],"w:chosen":[37.568,0.791],"w:called":[38.609,0.721]},
+"michael-10":{"full":[0.2,13.945],"again":[14.395,1.32],"q0":[15.965,0.663],"w:strong":[16.878,0.788],"w:gentle":[17.916,0.824],"w:quiet":[18.99,0.703],"q1":[19.943,1.606],"w:courage":[21.799,0.829],"w:temper":[22.878,0.694],"w:voice":[23.821,0.733],"q2":[24.805,0.861],"w:afraid":[25.916,0.84],"w:asleep":[27.006,0.808],"w:late":[28.064,0.677],"q3":[28.991,1.771],"w:with":[31.012,0.604],"w:above":[31.866,0.764],"w:behind":[32.88,0.871],"q4":[34.001,3.69],"w:goest":[37.941,0.774],"w:sleepest":[38.966,0.933],"w:hidest":[40.149,0.835]},
+"michael-11":{"full":[0.2,12.789],"again":[13.239,1.32],"q0":[14.808,1.155],"w:loved":[16.213,0.739],"w:made":[17.203,0.697],"w:saw":[18.149,0.639],"q1":[19.038,1.646],"w:world":[20.934,0.748],"w:sky":[21.932,0.734],"w:sea":[22.916,0.633],"q2":[23.8,4.203],"w:son":[28.253,0.639],"w:lamb":[29.141,0.678],"w:gift":[30.069,0.729],"q3":[31.049,5.837],"w:believeth":[37.136,0.842],"w:runneth":[38.228,0.762],"w:singeth":[39.24,0.758],"q4":[40.248,7.893],"w:perish":[48.391,0.731],"w:worry":[49.372,0.647],"w:wander":[50.269,0.723],"q5":[51.241,10.089],"w:life":[61.58,0.72],"w:gold":[62.55,0.755],"w:sleep":[63.556,0.751]},
+"emma-0":{"full":[0.2,4.5],"again":[4.95,1.426],"q0":[6.626,0.704],"w:still":[7.58,0.629],"w:loud":[8.46,0.719],"w:quick":[9.429,0.78],"q1":[10.458,1.396],"w:know":[12.105,0.639],"w:guess":[12.994,0.643],"w:hope":[13.887,0.778],"q2":[14.915,1.975],"w:god":[17.14,0.863],"w:king":[18.253,0.641],"w:here":[19.143,0.798]},
+"emma-1":{"full":[0.2,5.254],"again":[5.704,1.426],"q0":[7.381,0.631],"w:beginning":[8.262,0.925],"w:morning":[9.437,1.224],"w:garden":[10.911,0.768],"q1":[11.93,2.103],"w:heaven":[14.283,1.035],"w:ocean":[15.568,0.798],"w:forest":[16.616,0.759],"q2":[17.625,2.661],"w:earth":[20.536,0.665],"w:moon":[21.451,1.056],"w:city":[22.757,0.652]},
+"emma-2":{"full":[0.2,5.065],"again":[5.515,1.426],"q0":[7.191,1.388],"w:shepherd":[8.829,0.72],"w:soldier":[9.799,0.823],"w:teacher":[10.873,0.768],"q1":[11.891,1.181],"w:want":[13.322,0.862],"w:sleep":[14.434,0.797],"w:run":[15.481,0.992]},
+"emma-3":{"full":[0.2,4.727],"again":[5.177,1.426],"q0":[6.853,0.63],"w:love":[7.734,1.012],"w:thank":[8.996,0.645],"w:follow":[9.891,0.693],"q1":[10.833,1.561],"w:first":[12.644,0.706],"w:always":[13.6,1.303],"w:gently":[15.153,0.822],"q2":[16.226,1.884],"w:loved":[18.36,0.714],"w:found":[19.325,1.063],"w:made":[20.637,1.056]},
+"emma-4":{"full":[0.2,5.009],"again":[5.459,1.426],"q0":[7.135,1.364],"w:afraid":[8.749,1.221],"w:hungry":[10.22,1.097],"w:happy":[11.567,0.969],"q1":[12.785,2.005],"w:trust":[15.04,0.731],"w:hide":[16.021,0.674],"w:sing":[16.945,0.628],"q2":[17.824,2.404],"w:thee":[20.478,0.74],"w:them":[21.468,0.734],"w:gold":[22.452,1.054]},
+"emma-5":{"full":[0.2,7.587],"again":[8.037,1.426],"q0":[9.713,0.55],"w:word":[10.513,0.991],"w:hand":[11.755,1.029],"w:song":[13.034,0.653],"q1":[13.937,1.424],"w:lamp":[15.611,0.673],"w:sword":[16.534,0.649],"w:river":[17.433,0.971],"q2":[18.654,2.023],"w:feet":[20.927,0.622],"w:eyes":[21.799,1.038],"w:hands":[23.087,0.794],"q3":[24.13,2.519],"w:light":[26.899,0.67],"w:gate":[27.818,0.65],"w:map":[28.718,0.801],"q4":[29.77,3.428],"w:path":[33.448,0.794],"w:house":[34.492,0.947],"w:boat":[35.689,0.649]},
+"emma-6":{"full":[0.2,5.37],"again":[5.82,1.426],"q0":[7.497,1.13],"w:all":[8.877,0.612],"w:some":[9.739,0.784],"w:many":[10.773,0.992],"q1":[12.015,1.683],"w:christ":[13.948,0.735],"w:peter":[14.933,0.737],"w:david":[15.92,0.777],"q2":[16.947,2.368],"w:strengtheneth":[19.565,1.219],"w:followeth":[21.034,1.166],"w:remembereth":[22.449,0.94]},
+"emma-7":{"full":[0.2,7.68],"again":[8.13,1.426],"q0":[9.806,0.983],"w:day":[11.039,0.613],"w:hour":[11.902,0.668],"w:road":[12.819,0.72],"q1":[13.79,0.778],"w:rejoice":[14.817,0.939],"w:rest":[16.006,0.715],"w:wait":[16.971,0.667],"q2":[17.888,1.824],"w:glad":[19.962,0.686],"w:quiet":[20.898,0.744],"w:strong":[21.891,1.145]},
+"emma-8":{"full":[0.2,6.781],"again":[7.231,1.426],"w:trust":[8.907,0.731],"w:sing":[9.888,0.628],"w:rest":[10.766,0.715],"q1":[11.732,2.038],"w:heart":[14.019,0.841],"w:house":[15.11,0.947],"w:hands":[16.307,0.794],"q2":[17.351,0.538],"w:lean":[18.139,0.761],"w:walk":[19.15,0.844],"w:look":[20.244,0.621],"q3":[21.115,1.927],"w:understanding":[23.292,1.204],"w:strength":[24.746,0.761],"w:treasure":[25.757,0.748]},
+"emma-9":{"full":[0.2,9.313],"again":[9.763,1.426],"q0":[11.439,1.068],"w:kind":[12.757,1.2],"w:brave":[14.207,0.702],"w:fair":[15.16,0.584],"q1":[15.994,1.949],"w:tenderhearted":[18.193,1.182],"w:lighthearted":[19.625,1.19],"w:coldhearted":[21.064,1.161],"q2":[22.476,2.79],"w:forgiving":[25.515,1.315],"w:teaching":[27.08,0.869],"w:helping":[28.199,1.16],"q3":[29.609,6.001],"w:forgiven":[35.86,0.87],"w:chosen":[36.98,0.881],"w:called":[38.111,1.011]},
+"emma-10":{"full":[0.2,11.677],"again":[12.127,1.426],"q0":[13.803,0.704],"w:strong":[14.757,1.145],"w:gentle":[16.152,0.821],"w:quiet":[17.223,0.744],"q1":[18.217,1.747],"w:courage":[20.214,0.736],"w:temper":[21.2,1.075],"w:voice":[22.525,1.033],"q2":[23.808,0.851],"w:afraid":[24.909,1.221],"w:asleep":[26.38,0.779],"w:late":[27.408,0.718],"q3":[28.377,1.75],"w:with":[30.377,0.734],"w:above":[31.36,0.716],"w:behind":[32.326,0.945],"q4":[33.521,2.984],"w:goest":[36.755,0.776],"w:sleepest":[37.781,0.917],"w:hidest":[38.948,0.8]},
+"emma-11":{"full":[0.2,10.662],"again":[11.112,1.426],"q0":[12.788,1.252],"w:loved":[14.29,0.714],"w:made":[15.255,1.056],"w:saw":[16.561,0.695],"q1":[17.506,1.67],"w:world":[19.426,1.075],"w:sky":[20.751,0.681],"w:sea":[21.682,0.696],"q2":[22.628,3.332],"w:son":[26.21,0.846],"w:lamb":[27.306,0.699],"w:gift":[28.256,0.659],"q3":[29.164,4.696],"w:believeth":[34.111,0.854],"w:runneth":[35.215,0.726],"w:singeth":[36.191,0.993],"q4":[37.433,6.302],"w:perish":[43.985,0.728],"w:worry":[44.963,0.866],"w:wander":[46.079,1.011],"q5":[47.34,8.003],"w:life":[55.593,0.694],"w:gold":[56.537,1.054],"w:sleep":[57.841,0.797]},
+"george-0":{"full":[0.2,5.745],"again":[6.195,1.563],"q0":[8.008,0.806],"w:still":[9.064,0.782],"w:loud":[10.096,0.878],"w:quick":[11.224,0.652],"q1":[12.126,1.565],"w:know":[13.941,0.756],"w:guess":[14.947,0.805],"w:hope":[16.002,0.682],"q2":[16.934,2.441],"w:god":[19.625,0.754],"w:king":[20.629,0.756],"w:here":[21.635,0.731]},
+"george-1":{"full":[0.2,6.62],"again":[7.07,1.563],"q0":[8.883,0.878],"w:beginning":[10.011,0.954],"w:morning":[11.214,0.879],"w:garden":[12.343,0.875],"q1":[13.468,2.632],"w:heaven":[16.35,0.829],"w:ocean":[17.429,0.9],"w:forest":[18.578,0.888],"q2":[19.716,3.497],"w:earth":[23.463,0.758],"w:moon":[24.471,0.815],"w:city":[25.537,0.812]},
+"george-2":{"full":[0.2,6.119],"again":[6.569,1.563],"q0":[8.382,1.806],"w:shepherd":[10.438,0.851],"w:soldier":[11.539,0.95],"w:teacher":[12.738,0.878],"q1":[13.867,1.4],"w:want":[15.517,0.687],"w:sleep":[16.453,0.703],"w:run":[17.406,0.785]},
+"george-3":{"full":[0.2,5.856],"again":[6.306,1.563],"q0":[8.119,0.808],"w:love":[9.176,0.803],"w:thank":[10.23,0.755],"w:follow":[11.235,0.819],"q1":[12.303,2.018],"w:first":[14.571,0.859],"w:always":[15.68,0.993],"w:gently":[16.923,0.956],"q2":[18.13,2.338],"w:loved":[20.718,0.858],"w:found":[21.826,0.853],"w:made":[22.928,0.79]},
+"george-4":{"full":[0.2,6.26],"again":[6.71,1.563],"q0":[8.523,1.633],"w:afraid":[10.406,0.983],"w:hungry":[11.639,0.874],"w:happy":[12.763,0.826],"q1":[13.84,2.582],"w:trust":[16.672,0.789],"w:hide":[17.711,0.803],"w:sing":[18.764,0.796],"q2":[19.81,3.11],"w:thee":[23.17,0.717],"w:them":[24.137,0.731],"w:gold":[25.118,0.879]},
+"george-5":{"full":[0.2,9.411],"again":[9.861,1.563],"q0":[11.674,0.806],"w:word":[12.73,0.831],"w:hand":[13.811,0.827],"w:song":[14.888,0.757],"q1":[15.895,1.748],"w:lamp":[17.893,0.796],"w:sword":[18.939,0.768],"w:river":[19.957,0.803],"q2":[21.01,2.776],"w:feet":[24.035,0.654],"w:eyes":[24.939,0.869],"w:hands":[26.058,0.891],"q3":[27.199,3.526],"w:light":[30.975,0.743],"w:gate":[31.968,0.749],"w:map":[32.967,0.784],"q4":[34.001,4.47],"w:path":[38.721,0.7],"w:house":[39.671,0.782],"w:boat":[40.703,0.687]},
+"george-6":{"full":[0.2,6.85],"again":[7.3,1.563],"q0":[9.113,1.294],"w:all":[10.658,0.764],"w:some":[11.671,0.738],"w:many":[12.659,0.768],"q1":[13.677,2.105],"w:christ":[16.033,0.885],"w:peter":[17.168,0.853],"w:david":[18.271,0.904],"q2":[19.425,2.966],"w:strengtheneth":[22.641,1.174],"w:followeth":[24.065,1.006],"w:remembereth":[25.321,1.115]},
+"george-7":{"full":[0.2,9.355],"again":[9.805,1.563],"q0":[11.618,1.239],"w:day":[13.107,0.783],"w:hour":[14.14,0.809],"w:road":[15.199,0.856],"q1":[16.305,0.978],"w:rejoice":[17.533,1.068],"w:rest":[18.851,0.792],"w:wait":[19.893,0.742],"q2":[20.885,2.279],"w:glad":[23.415,0.849],"w:quiet":[24.513,0.858],"w:strong":[25.621,0.872]},
+"george-8":{"full":[0.2,8.358],"again":[8.808,1.563],"w:trust":[10.621,0.789],"w:sing":[11.66,0.796],"w:rest":[12.706,0.792],"q1":[13.748,2.782],"w:heart":[16.78,0.759],"w:house":[17.789,0.782],"w:hands":[18.822,0.891],"q2":[19.963,0.699],"w:lean":[20.912,0.847],"w:walk":[22.009,0.719],"w:look":[22.978,0.656],"q3":[23.884,2.557],"w:understanding":[26.691,1.275],"w:strength":[28.216,0.873],"w:treasure":[29.339,0.874]},
+"george-9":{"full":[0.2,11.064],"again":[11.514,1.563],"q0":[13.327,1.289],"w:kind":[14.866,0.882],"w:brave":[15.998,0.867],"w:fair":[17.115,0.822],"q1":[18.187,2.491],"w:tenderhearted":[20.928,1.247],"w:lighthearted":[22.424,1.289],"w:coldhearted":[23.963,1.27],"q2":[25.483,3.251],"w:forgiving":[28.984,1.056],"w:teaching":[30.29,0.914],"w:helping":[31.454,0.874],"q3":[32.578,7.165],"w:forgiven":[39.994,1.026],"w:chosen":[41.269,0.935],"w:called":[42.454,0.818]},
+"george-10":{"full":[0.2,13.888],"again":[14.338,1.563],"q0":[16.151,0.806],"w:strong":[17.207,0.872],"w:gentle":[18.33,0.949],"w:quiet":[19.529,0.858],"q1":[20.636,2.155],"w:courage":[23.041,0.832],"w:temper":[24.124,0.89],"w:voice":[25.264,0.852],"q2":[26.366,0.91],"w:afraid":[27.526,0.983],"w:asleep":[28.759,0.876],"w:late":[29.885,0.744],"q3":[30.879,2.229],"w:with":[33.358,0.7],"w:above":[34.308,0.91],"w:behind":[35.468,1.021],"q4":[36.739,3.795],"w:goest":[40.783,0.902],"w:sleepest":[41.935,1.024],"w:hidest":[43.209,0.951]},
+"george-11":{"full":[0.2,12.824],"again":[13.274,1.563],"q0":[15.087,1.41],"w:loved":[16.748,0.858],"w:made":[17.855,0.79],"w:saw":[18.895,0.754],"q1":[19.899,2.037],"w:world":[22.186,0.851],"w:sky":[23.287,0.852],"w:sea":[24.389,0.686],"q2":[25.325,4.404],"w:son":[29.979,0.754],"w:lamb":[30.983,0.828],"w:gift":[32.061,0.75],"q3":[33.061,5.893],"w:believeth":[39.204,1.004],"w:runneth":[40.458,0.833],"w:singeth":[41.541,0.83],"q4":[42.621,7.685],"w:perish":[50.556,0.879],"w:worry":[51.685,0.798],"w:wander":[52.733,0.829],"q5":[53.811,9.81],"w:life":[63.871,0.809],"w:gold":[64.93,0.879],"w:sleep":[66.059,0.703]}
+};
+if(!VOICES[S.voice])S.voice='heart';
+const bufs={};let talkId=0,playing=[],lit=null;
+function robot(t){if(!canTalk)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/LORD/g,'Lord'));u.rate=.85;u.lang='en-US';const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),good=vs.find(v=>/premium|enhanced|natural|siri/i.test(v.name));if(good)u.voice=good;speechSynthesis.speak(u)}catch(e){}}
+function hush(){talkId++;lit=null;for(const p of playing)try{p.stop()}catch(e){}playing=[];if(canTalk)try{speechSynthesis.cancel()}catch(e){}}
+const fileFor=v=>{const i=VERSES.findIndex(x=>x.id===v.id);return i<0||S.voice==='device'?null:S.voice+'-'+i};
+function fetchClips(f){return bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>{wake();ac.decodeAudioData(a,y,n)})).catch(e=>{delete bufs[f];throw e})}
+/* play recorded clips one after another; keys like 'full', 'q0', 'w:lamp'. Falls back to the device voice. */
+async function talk(v,keys,text,after){hush();const id=talkId,f=fileFor(v),ix=f&&CLIPS[f];if(!ix)return robot(text);wake();
+ let buf;try{buf=await fetchClips(f)}catch(e){if(id===talkId)robot(text);return}
+ if(id!==talkId||!ac)return;let t=ac.currentTime+.05;
+ for(const k of keys){const p=ix[k];if(!p)continue;const n=ac.createBufferSource();n.buffer=buf;n.connect(ac.destination);n.start(t,p[0],p[1]);playing.push(n);
+  if(k.startsWith('w:')&&after==='signs'){const w=k.slice(2),d=(t-ac.currentTime)*1000;setTimeout(()=>{if(id===talkId)lit=w},d);setTimeout(()=>{if(id===talkId&&lit===w)lit=null},d+p[1]*1000+80)}
+  t+=p[1]+(k[0]==='w'?.22:.12)}}
+const readVerse=v=>talk(v,['full'],plain(v.text)+' '+v.ref);
+
+/* ---------- build a course ---------- */
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+function build(v,diff,seed){
+ const D=DIFF[diff],r=rng(seed),parts=[],blanks=[],holes=[],stones=[],bits=[];let last=0,m;const re=/\[([^\]]+)\]/g;
+ while(m=re.exec(v.text)){bits.push(v.text.slice(last,m.index));const w=m[1].split('|');
+  if(blanks.length<D.max){bits.push(blanks.length);blanks.push({word:w[0],opts:w})}else bits.push(w[0]);last=re.lastIndex}
+ bits.push(v.text.slice(last));
+ const piece=(pts,hw,x={})=>{const ys=pts.map(p=>p[1]);const p={pts,hw,y0:Math.min(...ys)-hw,y1:Math.max(...ys)+hw,on:true,lit:0,...x};parts.push(p);return p};
+ let y=0;piece([[0,0]],74,{hub:1});
+ blanks.forEach((b,i)=>{
+  const L=360+r()*90,A=(60+r()*55)*(r()<.5?-1:1),k=r()<.5?1:2,y0=y,at=t=>[A*Math.sin(Math.PI*k*t)*Math.min(1,4*t,4*(1-t)),y0+L*t];
+  const pts=[];for(let j=0;j<=36;j++)pts.push(at(j/36));piece(pts,D.hw);
+  if(D.obs&&(i||D.obs>1)){const q=at(.5);
+   if(i%2){piece([q],80,{hub:1});holes.push({x:q[0],y:q[1],r:D.obs>1?30:25})}
+   else{piece([q],D.hw+18,{hub:1});stones.push({x:q[0],y:q[1],a:D.hw+16,sp:D.obs>1?1.9:1.35,ph:r()*6,r:17})}}
+  y+=L;b.y=y;piece([[0,y]],80,{hub:1});
+  const opts=b.opts.slice(0,D.lanes).map((w,j)=>({w,ok:!j}));for(let j=opts.length-1;j>0;j--){const n=r()*(j+1)|0;[opts[j],opts[n]]=[opts[n],opts[j]]}
+  const n=opts.length,sp=n>2?132:200,H=460;b.sy=y+185;
+  b.lanes=opts.map((o,j)=>{const x=(j-(n-1)/2)*sp,p=[];for(let s=0;s<=46;s++){const h=s*10;p.push([h<140?x*ease(h/140):h>H-140?x*ease((H-h)/140):x,y+h])}
+   return Object.assign(piece(p,D.lane,{lane:1}),{word:o.w,ok:o.ok,x,b:i,sw:sp-12})});
+  y+=H;piece([[0,y]],80,{hub:1});b.end=y});
+ piece([[0,y],[0,y+200]],D.hw);y+=250;piece([[0,y]],92,{hub:1,goal:1});
+ const deco=[];for(let i=0;i<y/7;i++){const s=.7+r()*.7,x=(r()-.5)*1500,yy=-500+r()*(y+1300);if(parts.every(p=>yy<p.y0-70||yy>p.y1+70||near(p,x,yy)[0]>p.hw+52*s)&&deco.every(d=>Math.hypot(d.x-x,d.y-yy)>70))deco.push({x,y:yy,s,f:r()})}
+ deco.sort((a,b)=>b.y-a.y);
+ return{v,D,parts,blanks,holes,stones,bits,end:y,deco,cur:0,wrong:0}}
+function near(p,x,y){const a=p.pts;let best=[1e9,0,0];
+ if(a.length<2){return[Math.hypot(x-a[0][0],y-a[0][1]),a[0][0],a[0][1]]}
+ for(let i=1;i<a.length;i++){const[ax,ay]=a[i-1],dx=a[i][0]-ax,dy=a[i][1]-ay;const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),px=ax+dx*t,py=ay+dy*t,d=Math.hypot(x-px,y-py);if(d<best[0])best=[d,px,py]}
+ return best}
+
+/* ---------- game state ---------- */
+const R=16;let mode='home',G,world=WORLDS[0],ball,cam=0,time=0,joy=null,keys={},fx=[],msgT=0;
+const spots=[];for(let i=0;i<14;i++){const z=1-2*(i+.5)/14,a=i*2.4,q=Math.sqrt(1-z*z);spots.push([q*Math.cos(a),q*Math.sin(a),z])}
+const reset=()=>{ball={x:0,y:0,vx:0,vy:0,fall:0,cp:[0,0],hub:-1,safe:.4}};
+function load(v){const i=all().findIndex(x=>x.id===v.id);world=WORLDS[Math.max(0,i)%3];G=build(v,S.diff,(Math.random()*1e9)|0);reset();cam=0;fx=[]}
+function tell(t,s=2.4){$('msg').textContent=t;$('msg').classList.add('on');msgT=s}
+function drawVerse(el,g){el.replaceChildren(...g.bits.map(b=>{if(typeof b==='string')return document.createTextNode(b);const s=document.createElement('span'),q=g.blanks[b];s.className='bl'+(q.got?' ok':b===g.cur?' now':'');s.textContent=q.got?q.word:'\u00a0';return s}))}
+function askAloud(i){const b=G.blanks[i],k=G.bits.indexOf(i);let pre='';for(let j=0;j<k;j++){const q=G.bits[j];pre+=typeof q==='string'?q:G.blanks[q].word}
+ pre=pre.split(/[.;:?]/).pop().trim();const w=b.lanes.filter(l=>l.on).map(l=>l.word);
+ talk(G.v,['q'+i,...w.map(x=>'w:'+x.toLowerCase())],pre+'… '+(w.length>1?w.slice(0,-1).join(', ')+', or '+w[w.length-1]+'?':w[0]+'?'),'signs')}
+
+function drop(){if(ball.fall)return;ball.fall=.001;tone([420,300,200],.08,'triangle');for(let i=0;i<10;i++)fx.push({x:ball.x,y:ball.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.7,c:'#ffffffb0',s:5,w:.3})}
+function step(dt){
+ time+=dt;for(const f of fx){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy-=f.g*dt}fx=fx.filter(f=>f.l>0);
+ for(const p of G.parts){if(p.lit&&p.lit<1)p.lit=Math.min(1,p.lit+dt*2);if(!p.on)p.gone=Math.min(1,(p.gone||0)+dt*1.3)}
+ if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on');
+ if(mode!=='play')return;
+ const b=ball,D=G.D;
+ {const f=G.blanks[G.cur];if(D.hint&&f&&b.hub===G.cur&&!f.hint&&(f.wait=(f.wait||0)+dt)>=D.hint){f.hint=true;const l=f.lanes.find(l=>l.ok);l.hint=true;l.lit=.01;tone([659,880],.14);tell('Follow the light!',3)}}
+ if(b.fall){b.fall+=dt;b.x+=b.vx*dt*.4;b.y+=b.vy*dt*.4;if(b.fall>.75){[b.x,b.y]=b.cp;b.vx=b.vy=b.fall=0;b.safe=.5;if(joy){joy.ox=joy.x;joy.oy=joy.y}}return}
+ if(b.safe>0){b.safe-=dt}
+ let ix=(keys.r?1:0)-(keys.l?1:0),iy=(keys.u?1:0)-(keys.d?1:0);
+ if(joy){ix=(joy.x-joy.ox)/50;iy=(joy.oy-joy.y)/50}
+ const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+ b.vx+=ix*D.acc*dt;b.vy+=iy*D.acc*dt;const k=Math.exp(-(m>.05?2.4:4)*dt);b.vx*=k;b.vy*=k;
+ const mx=b.vx*dt,my=b.vy*dt;b.x+=mx;b.y+=my;roll(mx,my);
+ for(const s of G.stones){const sx=s.x+Math.sin(time*s.sp+s.ph)*s.a,dx=b.x-sx,dy=b.y-s.y,d=Math.hypot(dx,dy);if(d<s.r+R&&d>0){const nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=sx+nx*(s.r+R);b.y=s.y+ny*(s.r+R);if(vn<90){b.vx+=nx*(130-vn);b.vy+=ny*(130-vn)}tone([170],0,'triangle',.12,.12)}}
+ for(const h of G.holes)if(Math.hypot(b.x-h.x,b.y-h.y)<h.r-3){b.vx=(h.x-b.x)*3;b.vy=(h.y-b.y)*3;drop();return}
+ let inside=false,best=null,bg=1e9;const slack=D.rail?-R:1;
+ for(const p of G.parts){if(!p.on||b.y<p.y0-40||b.y>p.y1+40)continue;const n=near(p,b.x,b.y),g=n[0]-p.hw-slack;if(g<=0){inside=true;if(!p.lit&&!(p.lane&&!p.took))p.lit=.01}if(g<bg){bg=g;best=[n,p]}}
+ if(!inside){if(D.rail&&best){const[[d,px,py],p]=best,nx=(b.x-px)/d,ny=(b.y-py)/d,l=p.hw+slack;b.x=px+nx*l;b.y=py+ny*l;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=nx*vn*1.2;b.vy-=ny*vn*1.2}}else{drop();return}}
+ const q=G.blanks[G.cur];
+ if(q){
+  if(b.hub<G.cur&&b.y>q.y-60){b.hub=G.cur;b.cp=[0,q.y];if(S.read)askAloud(G.cur)}
+  if(b.y>q.sy+8){let L=null,ld=1e9;for(const l of q.lanes)if(l.on){const d=near(l,b.x,b.y)[0];if(d<ld){ld=d;L=l}}
+   if(L.ok){q.got=true;L.took=true;L.lit=.01;b.cp=[L.x,q.sy+24];G.cur++;for(const l of q.lanes)if(!l.ok)l.on=false;
+    tone([523,659,784]);if(S.read)talk(G.v,['w:'+q.word.toLowerCase()],q.word);tell('Yes! '+q.word);drawVerse($('vt'),G);
+    for(let i=0;i<14;i++)fx.push({x:L.x,y:q.sy,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,l:.8,c:i%2?'#ffd13b':'#fff',s:5})}
+   else{L.on=false;L.bad=true;G.wrong++;b.vy*=.3;tell('Not “'+L.word+'”. Try another path.',3);if(S.read)talk(G.v,['again'],'Try another path.');drop();b.hub=G.cur}}}
+ else if(b.y>G.end-20)finish()}
+function roll(dx,dy){const d=Math.hypot(dx,dy);if(d<1e-6)return;const a=d/R,c=Math.cos(a),s=Math.sin(a),ux=dx/d,uy=dy/d;for(const p of spots){const f=p[0]*ux+p[1]*uy,z=p[2],nf=f*c+z*s;p[2]=z*c-f*s;p[0]+=ux*(nf-f);p[1]+=uy*(nf-f)}}
+function finish(){mode='done';joy=null;const st=G.wrong?G.wrong<3?2:1:3,id=G.v.id;S.stars[id]=Math.max(S.stars[id]||0,st);save();
+ tone([523,659,784,1047,1319],.12);if(!calm)for(let i=0;i<70;i++)fx.push({x:(Math.random()-.5)*300,y:G.end+100+Math.random()*200,vx:(Math.random()-.5)*180,vy:120+Math.random()*180,g:260,l:2.4,c:['#d93a2b','#ffd13b','#fff','#2b6be0'][i%4],s:7,q:1});
+ setTimeout(()=>{if(mode!=='done')return;$('dh').textContent=['','You made it!','Well done!','Perfect path!'][st];$('ds').innerHTML=stars(st);drawVerse($('dv'),G);
+  $('dv').append(document.createElement('br'),Object.assign(document.createElement('b'),{textContent:G.v.ref}));
+  $('dn').textContent=G.wrong?`You took ${G.wrong} wrong path${G.wrong>1?'s':''}. Can you say it without looking?`:'No wrong paths. Can you say it without looking?';
+  show('done');if(S.read)readVerse(G.v)},calm?300:1100)}
+
+/* ---------- drawing ---------- */
+const cv=$('c'),c=cv.getContext('2d');let W,H,K;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);K=Math.min(W/400,H/600,1.5)}
+addEventListener('resize',size);size();
+const FONT='"Lilita One",Nunito,sans-serif';
+function trace(p,oy=0){c.beginPath();const a=p.pts;c.moveTo(a[0][0],-a[0][1]+oy);if(a.length<2)c.lineTo(a[0][0]+.01,-a[0][1]+oy);for(let i=1;i<a.length;i++)c.lineTo(a[i][0],-a[i][1]+oy)}
+function blob(x,y,rx,ry,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
+function deco(d){c.save();c.translate(d.x,-d.y);c.scale(d.s,d.s);const k=world.kind;
+ if(k==='palm'){if(d.f<.45){c.strokeStyle='#ffffff55';c.lineWidth=3;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();c.arc(i*16-8+Math.sin(time+d.f*9)*4,i*9,13,3.6,5.8);c.stroke()}}
+  else{blob(0,8,42,25,'#5fd0c8');blob(0,4,33,18,'#d9a764');blob(0,0,33,17,'#ffe3b0');c.strokeStyle='#8a5a33';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(3,0);c.quadraticCurveTo(-1,-20,8,-36);c.stroke();
+   for(let i=0;i<6;i++){c.save();c.translate(8,-37);c.rotate(i*1.05+.3+(calm?0:Math.sin(time*1.2+d.f*9)*.05));c.fillStyle=i%2?'#157a48':'#27a35f';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(14,-12,30,3);c.quadraticCurveTo(13,2,0,0);c.fill();c.restore()}}}
+ else if(k==='cactus'){if(d.f<.5){blob(6,8,30,14,'#a3452a');c.fillStyle='#e88a5c';c.beginPath();c.moveTo(-28,8);c.lineTo(-16,-18);c.lineTo(8,-22);c.lineTo(26,8);c.fill();c.fillStyle='#b9532f';c.beginPath();c.moveTo(8,-22);c.lineTo(26,8);c.lineTo(2,8);c.fill()}
+  else{blob(8,6,24,8,'#a3452a');c.lineCap='round';for(const[o,col]of[[2,'#1f6b45'],[-1,'#36935f']]){c.strokeStyle=col;c.lineWidth=13;c.beginPath();c.moveTo(o,2);c.lineTo(o,-38);c.stroke();c.lineWidth=8;c.beginPath();c.moveTo(o,-12);c.lineTo(16+o,-14);c.lineTo(16+o,-28);c.moveTo(o,-8);c.lineTo(-15+o,-10);c.lineTo(-15+o,-20);c.stroke()}}}
+ else{blob(8,8,26,9,'#0a352d');c.fillStyle='#4b3527';c.fillRect(-4,-4,8,12);for(let i=0;i<3;i++){const y=-i*15,w=25-i*6;c.fillStyle='#1f7a5c';c.beginPath();c.moveTo(-w,y);c.lineTo(0,y-28);c.lineTo(w,y);c.fill();c.fillStyle='#176049';c.beginPath();c.moveTo(0,y-28);c.lineTo(w,y);c.lineTo(3,y);c.fill()}}
+ c.restore()}
+function fit(t,w,s){do c.font=s+'px '+FONT;while(c.measureText(t).width>w&&--s>10)}
+function render(){
+ c.fillStyle=world.g;c.fillRect(0,0,W,H);
+ const by=H*.7;c.save();c.translate(W/2,by);c.scale(K,K);c.translate(0,cam);
+ const lo=cam-(H-by)/K-90,hi=cam+by/K+90,hw=W/2/K;
+ c.fillStyle=world.g2;for(let y=Math.floor(lo/170);y<=hi/170+1;y++){for(let x=-Math.ceil(hw/260);x<=hw/260+1;x++){c.beginPath();c.ellipse(x*260+(y&1?130:0),-y*170,105,42,0,0,7);c.fill()}}
+ for(const d of G.deco)if(d.y>lo&&d.y<hi+60&&Math.abs(d.x)<hw+60)deco(d);
+ const vis=G.parts.filter(p=>p.y1>lo&&p.y0<hi&&(p.gone||0)<1);
+ c.lineCap=c.lineJoin='round';
+ const layer=(fn)=>vis.forEach(p=>{const g=p.gone||0;c.globalAlpha=1-g;fn(p,g*40+(g&&g<.5&&!calm?Math.sin(time*60)*2:0))});
+ layer((p,o)=>{trace(p,o+30);c.strokeStyle='#00000024';c.lineWidth=p.hw*2+4;c.stroke()});
+ layer((p,o)=>{trace(p,o+15);c.strokeStyle=world.side;c.lineWidth=p.hw*2;c.stroke();trace(p,o+7);c.stroke()});
+ if(G.D.rail)layer((p,o)=>{trace(p,o);c.strokeStyle=world.side;c.lineWidth=p.hw*2+6;c.stroke()});
+ layer((p,o)=>{trace(p,o);c.strokeStyle=world.top;c.lineWidth=p.hw*2-(G.D.rail?5:0);c.stroke()});
+ layer((p,o)=>{if(!p.lit)return;c.globalAlpha*=p.lit;trace(p,o);c.strokeStyle=world.lit;c.lineWidth=p.hw*2-14;c.stroke()});
+ layer((p,o)=>{if(!p.hint||p.took)return;c.globalAlpha*=p.lit*(calm?.85:.7+Math.sin(time*4)*.25);trace(p,o);c.strokeStyle='#ffc928';c.lineWidth=p.hw*2-14;c.stroke()});
+ layer((p,o)=>{if(p.hub)return;trace(p,o);c.strokeStyle=world.line;c.lineWidth=4;c.setLineDash([1,22]);c.stroke();c.setLineDash([])});
+ c.globalAlpha=1;
+ for(const h of G.holes){blob(h.x,-h.y,h.r+4,h.r+4,world.line);blob(h.x,-h.y,h.r,h.r,world.side);c.save();c.beginPath();c.arc(h.x,-h.y,h.r,0,7);c.clip();blob(h.x,-h.y+9,h.r,h.r,world.g2);c.restore()}
+ // goal lamp
+ {const y=-G.end-46,f=1+(calm?0:Math.sin(time*5)*.05),won=mode==='done';c.fillStyle=won?'#ffd13b66':'#ffd13b33';c.beginPath();c.arc(0,y-16,(won?70:40)*f,0,7);c.fill();c.fillStyle='#23303a';c.fillRect(-20,y+8,40,8);c.fillRect(-14,y-42,28,7);c.strokeStyle='#23303a';c.lineWidth=4;c.beginPath();c.arc(0,y-44,10,3.1,6.3);c.stroke();c.fillStyle='#fff3c4';c.fillRect(-15,y-35,30,43);blob(0,y-10,8*f,14*f,'#f08a00');blob(0,y-6,4,8*f,'#ffd13b')}
+ for(const s of G.stones){const x=s.x+Math.sin(time*s.sp+s.ph)*s.a,y=-s.y;blob(x+3,y+7,s.r,s.r*.9,'#0003');blob(x,y,s.r,s.r,'#59636b');blob(x-2,y-3,s.r-4,s.r-5,'#87929a')}
+ if(mode!=='home')drawBall();
+ // signs hang over the paths
+ for(const b of G.blanks)if(b.sy>lo&&b.sy<hi)for(const l of b.lanes){if(!l.on&&!l.bad)continue;const x=l.x,y=-b.sy,w=l.sw/2;c.globalAlpha=l.bad?.45:1;
+  c.fillStyle='#6b4226';c.fillRect(x-w+6,y-14,7,42);c.fillRect(x+w-13,y-14,7,42);c.fillStyle='#0003';rr(x-w,y-17,w*2,42);c.fillStyle=l.took||l.hint||lit===l.word.toLowerCase()&&b===G.blanks[G.cur]?'#ffd13b':'#fff';rr(x-w,y-22,w*2,42);
+  c.fillStyle='#23303a';c.textAlign='center';c.textBaseline='middle';fit(l.word,w*2-12,27);c.fillText(l.word,x,y);if(l.bad){c.strokeStyle='#d93a2b';c.lineWidth=5;c.beginPath();c.moveTo(x-w+8,y+8);c.lineTo(x+w-8,y-8);c.stroke()}c.globalAlpha=1}
+ for(const f of fx){c.globalAlpha=Math.min(1,f.l*2);if(f.q){c.fillStyle=f.c;c.save();c.translate(f.x,-f.y);c.rotate(f.l*6+f.x);c.fillRect(-f.s/2,-f.s/2,f.s,f.s*1.5);c.restore()}else blob(f.x,-f.y,f.s*f.l+1,f.s*f.l+1,f.c)}
+ c.globalAlpha=1;c.restore();
+ if(joy&&mode==='play'){c.lineWidth=3;c.strokeStyle='#ffffff90';c.beginPath();c.arc(joy.ox,joy.oy,50,0,7);c.stroke();c.fillStyle='#ffffffa0';c.beginPath();c.arc(joy.x,joy.y,18,0,7);c.fill()}}
+function rr(x,y,w,h){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,10);else c.rect(x,y,w,h);c.fill()}
+function drawBall(){const b=ball,s=b.fall?Math.max(0,1-b.fall/.6):1;if(!s||b.safe>0&&(b.safe*12|0)%2&&!calm)return;const x=b.x,y=-b.y+(b.fall?b.fall*26:0),q=R*s;
+ if(!b.fall){blob(x,y,q*2.5,q*2.5,'#ffd13b40');blob(x+4,y+8,q,q*.85,'#0000002e')}
+ blob(x,y,q,q,BALLS[S.ball]);c.save();c.beginPath();c.arc(x,y,q,0,7);c.clip();for(const p of spots)if(p[2]>0)blob(x+p[0]*q,y-p[1]*q,3.6*s*(.4+p[2]*.6),3.6*s*(.4+p[2]*.6),'#ffffffd0');
+ c.strokeStyle='#0000002e';c.lineWidth=6*s;c.beginPath();c.arc(x-3*s,y-3*s,q+1,.1,1.6);c.stroke();c.restore();blob(x-5.5*s,y-6.5*s,4*s,3*s,'#fff')}
+let lt=0,acc=0;
+function frame(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}
+ if(mode==='home'){if(!calm)cam=(cam+dt*28)%Math.max(1,G.end)}else cam+=(ball.y+(calm?0:Math.max(-40,Math.min(60,ball.vy*.15)))-cam)*(1-Math.exp(-6*dt));
+ render();requestAnimationFrame(frame)}
+
+/* ---------- steering ---------- */
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;wake();joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;joy.x=e.clientX;joy.y=e.clientY;const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>60){joy.ox=joy.x-dx/d*60;joy.oy=joy.y-dy/d*60}});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(joy&&e.pointerId===joy.id)joy=null});
+const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(k&&mode==='play'){keys[k]=1;e.preventDefault()}});addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
+addEventListener('blur',()=>{keys={};joy=null});
+
+/* ---------- screens ---------- */
+const stars=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.8 9.3l7.1-.9z"/></svg>`).join('');
+function show(id){for(const i of['home','hud','ready','done','edit'])$(i).hidden=!(i===id||i==='hud'&&(id==='ready'||id==='play')||i==='home'&&id==='edit')}
+function open(v){hush();load(v);mode='ready';keys={};{const f=fileFor(v);if(f&&ac)fetchClips(f).catch(()=>{})}$('ref').textContent=v.ref;drawVerse($('vt'),G);$('msg').classList.remove('on');$('rr').textContent=v.ref;$('rv').textContent=plain(v.text);show('ready');$('hud').hidden=true}
+function home(){hush();mode='home';const n=next();load(n);show('home');
+ $('play').textContent='Play '+n.ref;
+ $('diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button data-k="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('');$('dnote').textContent=DIFF[S.diff].t;
+ $('balls').innerHTML=BALLS.map((b,i)=>`<button data-i="${i}" aria-pressed="${S.ball===i}" aria-label="${['Red','Blue','Gold','Green'][i]} ball"><i style="background:${b}"></i></button>`).join('');
+ $('sw').setAttribute('aria-pressed',S.read);$('voices').innerHTML=Object.entries(VOICES).filter(([k])=>k!=='device'||canTalk).map(([k,[n,d]])=>`<button data-k="${k}" aria-pressed="${S.voice===k}"><b>${n}</b><span>${d}</span></button>`).join('');
+ $('list').replaceChildren(...VERSES.map(row));
+ $('mine').replaceChildren(...S.mine.map(v=>{const d=document.createElement('div');d.className='mine';const x=document.createElement('button');x.className='del';x.textContent='Remove';x.onclick=()=>{if(x.dataset.sure){S.mine=S.mine.filter(q=>q.id!==v.id);delete S.stars[v.id];save();home()}else{x.dataset.sure=1;x.textContent='Really remove?'}};d.append(row(v),x);return d}))}
+const next=()=>all().find(v=>!S.stars[v.id])||all()[0];
+function row(v){const b=document.createElement('button');b.className='lv';const t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span'),k=document.createElement('div');n.textContent=v.ref;s.textContent=plain(v.text);t.append(n,s);k.className='stars';k.innerHTML=stars(S.stars[v.id]||0);k.setAttribute('role','img');k.setAttribute('aria-label',(S.stars[v.id]||0)+' of 3 stars');b.append(t,k);b.onclick=()=>open(v);return b}
+$('play').onclick=()=>open(next());
+$('diff').onclick=e=>{const k=e.target.dataset.k;if(k){S.diff=k;save();home()}};
+$('balls').onclick=e=>{const k=e.target.closest('button');if(k){S.ball=+k.dataset.i;save();home()}};
+$('sw').onclick=()=>{S.read=!S.read;save();$('sw').setAttribute('aria-pressed',S.read);if(!S.read)hush()};
+$('voices').onclick=e=>{const k=e.target.closest('button');if(!k)return;S.voice=k.dataset.k;save();for(const b of $('voices').children)b.setAttribute('aria-pressed',b===k);
+ $('vnote').textContent=S.voice==='device'?'This one depends on your phone or computer, and can sound robotic.':'Reads all twelve built-in verses.';wake();readVerse(VERSES.find(v=>v.id==='Psalm 119:105'))};
+$('rh').onclick=()=>readVerse(G.v);
+$('rg').onclick=()=>{wake();hush();mode='play';show('play');tell('Drag anywhere to roll')};
+$('hear').onclick=()=>{wake();G.cur<G.blanks.length?askAloud(G.cur):readVerse(G.v)};$('back').onclick=home;$('dl').onclick=home;$('da').onclick=()=>open(G.v);
+$('dx').onclick=()=>{const a=all(),i=a.findIndex(v=>v.id===G.v.id);open(a[(i+1)%a.length])};
+
+/* ---------- add a verse ---------- */
+let pick=new Set();const words=()=>$('et').value.replace(/[\[\]|]/g,'').trim().split(/\s+/).filter(Boolean);
+function toks(){const w=words();pick=new Set([...pick].filter(i=>i<w.length));$('toks').replaceChildren(...w.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',pick.has(i));b.onclick=()=>{pick.has(i)?pick.delete(i):pick.size<8&&pick.add(i);keep();toks()};return b}));if(!w.length)$('toks').textContent='The words will show up here.'}
+$('et').oninput=()=>{pick.clear();toks();keep()};$('er').oninput=$('ew').oninput=()=>keep();
+$('add').onclick=()=>{for(const i of['er','et','ew'])$(i).value='';pick.clear();$('err').textContent='';toks();show('edit')};$('ex').onclick=()=>show('home');
+$('es').onclick=()=>{const w=words(),ref=$('er').value.trim();if(!ref||!w.length||!pick.size){$('err').textContent=!ref?'Add where the verse is from.':!w.length?'Type the verse first.':'Tap at least one word to leave out.';return}
+ const core=t=>t.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u),have=new Set(w.map(t=>core(t)[2].toLowerCase()));
+ const mix_=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const n=Math.random()*(j+1)|0;[a[j],a[n]]=[a[n],a[j]]}return a};
+ const ok=t=>t&&!have.has(t.toLowerCase());
+ const own=mix_([...new Set($('ew').value.replace(/[\[\]|]/g,'').split(',').map(t=>t.trim()).filter(ok))]);let bag=mix_(POOL.filter(ok));
+ const text=w.map((t,i)=>{if(!pick.has(i))return t;const m=core(t);if(!m[2])return t;const wr=[];while(wr.length<2){let x=own.shift();if(!x){bag.sort((a,b)=>Math.abs(a.length-m[2].length)-Math.abs(b.length-m[2].length));x=bag.splice(Math.random()*Math.min(5,bag.length)|0,1)[0]}wr.push(/^\p{Lu}{2,}$/u.test(m[2])?x.toUpperCase():/^\p{Lu}/u.test(m[2])?x[0].toUpperCase()+x.slice(1):x)}return m[1]+'['+[m[2],...wr].join('|')+']'+m[3]}).join(' ');
+ S.mine.push({id:'my-'+Date.now(),ref,text});save();home();$('mine').scrollIntoView({block:'center'})};
+
+/* ---------- keep a half-typed verse if the page updates ---------- */
+const hot=window.claude?.hot;function keep(){}
+hot?.snapshot?.(()=>({edit:!$('edit').hidden,er:$('er').value,et:$('et').value,ew:$('ew').value,pick:[...pick],play:mode==='home'?null:G?.v.id}));
+function start(d){home();if(d?.edit){for(const i of['er','et','ew'])$(i).value=d[i]||'';pick=new Set(d.pick);toks();show('edit')}else if(d?.play){const v=all().find(x=>x.id===d.play);if(v)open(v)}requestAnimationFrame(frame)}
+document.fonts?.load?.('20px "Lilita One"').catch(()=>{});
+hot?.ready?hot.ready(start):start(hot?.data);
+window.lightMyPath={get G(){return G},get ball(){return ball},get mode(){return mode},keys,step,VERSES,build,setKeys(k){keys=k}};
+}
+</script>
+</body>
+</html>
