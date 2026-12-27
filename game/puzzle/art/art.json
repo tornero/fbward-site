@@ -26,17 +26,17 @@
   "page": "https://commons.wikimedia.org/wiki/File:The_Shepherds_and_the_Angel.jpg"
  },
  {
-  "id": "bethesda",
-  "title": "Jesus Heals at Bethesda",
-  "ref": "John 5:8",
-  "src": "art/bethesda.jpg",
-  "w": 902,
-  "h": 1214,
-  "artist": "Bethesda, Md. : National Cancer Institute",
-  "date": "1982",
+  "id": "sermon-mount",
+  "title": "The Sermon on the Mount",
+  "ref": "Matthew 5:1–2",
+  "src": "art/sermon-mount.jpg",
+  "w": 6599,
+  "h": 7200,
+  "artist": "Carl Bloch",
+  "date": "1877-06-25",
   "license": "Public domain",
-  "file": "File:Annual report - National Cancer Institute (U.S.) (IA annualreport19831nati).pdf",
-  "page": "https://commons.wikimedia.org/wiki/File:Annual_report_-_National_Cancer_Institute_(U.S.)_(IA_annualreport19831nati).pdf"
+  "file": "File:Carl Bloch - The Sermon on the Mount.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carl_Bloch_-_The_Sermon_on_the_Mount.jpg"
  },
  {
   "id": "gethsemane",
