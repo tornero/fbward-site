@@ -24,8 +24,8 @@ jobs:
       - if: steps.check.outputs.missing != '0'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "kokoro>=0.9" soundfile numpy
+          pip install -q "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" soundfile "numpy<2.3"
           python scripts/make_voices.py
       - if: steps.check.outputs.missing != '0'
         run: |
