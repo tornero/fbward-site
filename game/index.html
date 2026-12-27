@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Light my path</title>
-<meta name="claude:search" content="A rolling-ball game for learning Bible verses. The player drags a finger to steer a marble along raised paths, over a lagoon, a canyon or a night forest, and picks the path whose sign holds the missing word. Wrong words crumble. Includes twelve King James verses, three difficulty levels, a choice of recorded reading voices, stars, and a form to add your own verses. Similar to a marble run, tilt maze or fill-in-the-blank memory verse game.">
+<meta name="claude:search" content="A rolling-ball game for learning Bible verses. The player drags a finger to steer a marble along raised paths, over a lagoon, a canyon or a night forest, and picks the path whose sign holds the missing word. Wrong words crumble. Includes twelve King James verses, three difficulty levels plus a hidden Elisha challenge with two chasing bears, a choice of recorded reading voices, stars, and a form to add your own verses. Similar to a marble run, tilt maze or fill-in-the-blank memory verse game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -29,7 +29,7 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
 <style>
 #home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #home header{height:40vh;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;color:#fff}
-#home h1{font-size:clamp(46px,13vw,76px);text-shadow:0 4px 0 #075058,0 0 2px #075058}
+#home h1{touch-action:manipulation;font-size:clamp(46px,13vw,76px);text-shadow:0 4px 0 #075058,0 0 2px #075058}
 #home header p{margin:12px 0 0;max-width:19em;background:#075058;border-radius:12px;padding:6px 14px}
 #sheet{background:var(--paper);border-radius:28px 28px 0 0;padding:24px max(16px,calc(50vw - 340px)) 40px;min-height:60vh}
 #sheet h2{font-size:26px;margin:26px 0 10px}
@@ -110,6 +110,7 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
 </style>
 <section class="pop" id="ready" hidden><div><h2 id="rr"></h2><p class="verse" id="rv"></p>
  <p>Read it together first. Then drag anywhere to roll.</p>
+ <p id="rb" hidden style="font-weight:800;color:var(--coral)">Watch out: two she-bears are right behind you!</p>
  <div class="row"><button class="alt" id="rh">Hear it</button><button class="go" id="rg">Roll!</button></div></div></section>
 <section class="pop" id="done" hidden><div><h2 id="dh"></h2><div class="stars" id="ds"></div><p class="verse" id="dv"></p><p id="dn"></p>
  <div class="row"><button class="alt" id="dl">All verses</button><button class="alt" id="da">Play again</button><button class="go" id="dx">Next verse</button></div></div></section>
@@ -141,7 +142,8 @@ const VERSES=[
 const POOL='river mountain bread garden stone water temple mercy peace king servant angel tree fish boat silver harvest morning desert house sword crown song bird lion gentle quiet hungry brave tall walk sing build carry listen gather follow wander sleep climb whisper'.split(' ');
 const DIFF={easy:{n:'Easy',lanes:2,max:3,hw:56,lane:46,acc:480,rail:1,obs:0,hint:20,t:'Two paths, and rails so the ball can’t fall off. If you’re stuck for 20 seconds, the right path lights up.'},
  medium:{n:'Medium',lanes:3,max:8,hw:44,lane:38,acc:640,rail:0,obs:1,t:'Three paths, no rails, and a few holes and sliding stones.'},
- hard:{n:'Hard',lanes:3,max:8,hw:33,lane:31,acc:780,rail:0,obs:2,t:'Skinny paths, a faster ball, and something in the way every time.'}};
+ hard:{n:'Hard',lanes:3,max:8,hw:33,lane:31,acc:780,rail:0,obs:2,t:'Skinny paths, a faster ball, and something in the way every time.'},
+ elisha:{n:'Elisha',lanes:3,max:8,hw:40,lane:36,acc:760,rail:0,obs:1,bears:1,secret:1,t:'Secret challenge! Two she-bears are chasing you down the path (2 Kings 2:24). Keep rolling, and pick the right words fast.'}};
 const BALLS=['#e8402f','#2b6be0','#f0a400','#1f9d55'];
 const WORLDS=[
  {g:'#17a2a8',g2:'#0f8791',top:'#ffe3b0',lit:'#fff6cf',side:'#c4854a',line:'#e9c386',kind:'palm'},
@@ -254,7 +256,10 @@ function build(v,diff,seed){
  piece([[0,y],[0,y+200]],D.hw);y+=250;piece([[0,y]],92,{hub:1,goal:1});
  const deco=[];for(let i=0;i<y/7;i++){const s=.7+r()*.7,x=(r()-.5)*1500,yy=-500+r()*(y+1300);if(parts.every(p=>yy<p.y0-70||yy>p.y1+70||near(p,x,yy)[0]>p.hw+52*s)&&deco.every(d=>Math.hypot(d.x-x,d.y-yy)>70))deco.push({x,y:yy,s,f:r()})}
  deco.sort((a,b)=>b.y-a.y);
- return{v,D,parts,blanks,holes,stones,bits,end:y,deco,cur:0,wrong:0}}
+ return{v,D,parts,blanks,holes,stones,bits,end:y,deco,cur:0,wrong:0,bear:D.bears?{y:-320,wait:2.5,growl:0,warned:0}:null}}
+function pathX(y){for(const b of G.blanks)if(y>b.sy-10&&y<b.end){const l=b.lanes.find(l=>l.ok);return xAt(l,y)}
+ for(const p of G.parts)if(!p.hub&&!p.lane&&p.pts.length>1&&y>=p.pts[0][1]&&y<=p.pts[p.pts.length-1][1])return xAt(p,y);return 0}
+function xAt(p,y){const a=p.pts;for(let i=1;i<a.length;i++)if(a[i][1]>=y){const[x0,y0]=a[i-1],[x1,y1]=a[i],t=y1>y0?(y-y0)/(y1-y0):0;return x0+(x1-x0)*t}return a[a.length-1][0]}
 function near(p,x,y){const a=p.pts;let best=[1e9,0,0];
  if(a.length<2){return[Math.hypot(x-a[0][0],y-a[0][1]),a[0][0],a[0][1]]}
  for(let i=1;i<a.length;i++){const[ax,ay]=a[i-1],dx=a[i][0]-ax,dy=a[i][1]-ay;const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),px=ax+dx*t,py=ay+dy*t,d=Math.hypot(x-px,y-py);if(d<best[0])best=[d,px,py]}
@@ -278,6 +283,10 @@ function step(dt){
  if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on');
  if(mode!=='play')return;
  const b=ball,D=G.D;
+ if(G.bear){const B=G.bear;if(B.wait>0)B.wait-=dt;else{const gap=b.y-B.y;B.y+=(92+G.cur*8+Math.max(0,gap-650)*.5)*dt;
+  const g2=b.y-B.y;if(g2<300&&!B.warned){B.warned=1;tell('The bears are close! Keep rolling!',2.2)}if(g2>480)B.warned=0;
+  if(g2<220&&(B.growl-=dt)<=0){B.growl=1.6;tone([98,82],.12,'sawtooth',.07,.35)}
+  if(g2<26&&!b.fall){caught();return}}}
  {const f=G.blanks[G.cur];if(D.hint&&f&&b.hub===G.cur&&!f.hint&&(f.wait=(f.wait||0)+dt)>=D.hint){f.hint=true;const l=f.lanes.find(l=>l.ok);l.hint=true;l.lit=.01;tone([659,880],.14);tell('Follow the light!',3)}}
  if(b.fall){b.fall+=dt;b.x+=b.vx*dt*.4;b.y+=b.vy*dt*.4;if(b.fall>.75){[b.x,b.y]=b.cp;b.vx=b.vy=b.fall=0;b.safe=.5;if(joy){joy.ox=joy.x;joy.oy=joy.y}}return}
  if(b.safe>0){b.safe-=dt}
@@ -301,9 +310,13 @@ function step(dt){
    else{L.on=false;L.bad=true;G.wrong++;b.vy*=.3;tell('Not “'+L.word+'”. Try another path.',3);if(S.read)talk(G.v,['again'],'Try another path.');drop();b.hub=G.cur}}}
  else if(b.y>G.end-20)finish()}
 function roll(dx,dy){const d=Math.hypot(dx,dy);if(d<1e-6)return;const a=d/R,c=Math.cos(a),s=Math.sin(a),ux=dx/d,uy=dy/d;for(const p of spots){const f=p[0]*ux+p[1]*uy,z=p[2],nf=f*c+z*s;p[2]=z*c-f*s;p[0]+=ux*(nf-f);p[1]+=uy*(nf-f)}}
+function caught(){mode='done';joy=null;hush();tone([140,110,82,65],.13,'sawtooth',.1,.4);if(navigator.vibrate)try{navigator.vibrate([60,40,90])}catch(e){}
+ setTimeout(()=>{$('dh').textContent='The bears caught up!';$('ds').innerHTML='';drawVerse($('dv'),G);
+  $('dv').append(document.createElement('br'),Object.assign(document.createElement('b'),{textContent:G.v.ref}));
+  $('dn').textContent='Those she-bears are quick! Keep the ball rolling while you choose, and try again.';show('done')},calm?200:700)}
 function finish(){mode='done';joy=null;const st=G.wrong?G.wrong<3?2:1:3,id=G.v.id;S.stars[id]=Math.max(S.stars[id]||0,st);save();
  tone([523,659,784,1047,1319],.12);if(!calm)for(let i=0;i<70;i++)fx.push({x:(Math.random()-.5)*300,y:G.end+100+Math.random()*200,vx:(Math.random()-.5)*180,vy:120+Math.random()*180,g:260,l:2.4,c:['#d93a2b','#ffd13b','#fff','#2b6be0'][i%4],s:7,q:1});
- setTimeout(()=>{if(mode!=='done')return;$('dh').textContent=['','You made it!','Well done!','Perfect path!'][st];$('ds').innerHTML=stars(st);drawVerse($('dv'),G);
+ setTimeout(()=>{if(mode!=='done')return;$('dh').textContent=G.bear?'You escaped the bears!':['','You made it!','Well done!','Perfect path!'][st];$('ds').innerHTML=stars(st);drawVerse($('dv'),G);
   $('dv').append(document.createElement('br'),Object.assign(document.createElement('b'),{textContent:G.v.ref}));
   $('dn').textContent=G.wrong?`You took ${G.wrong} wrong path${G.wrong>1?'s':''}. Can you say it without looking?`:'No wrong paths. Can you say it without looking?';
   show('done');if(S.read)readVerse(G.v)},calm?300:1100)}
@@ -346,13 +359,26 @@ function render(){
  {const y=-G.end-46,f=1+(calm?0:Math.sin(time*5)*.05),won=mode==='done';c.fillStyle=won?'#ffd13b66':'#ffd13b33';c.beginPath();c.arc(0,y-16,(won?70:40)*f,0,7);c.fill();c.fillStyle='#23303a';c.fillRect(-20,y+8,40,8);c.fillRect(-14,y-42,28,7);c.strokeStyle='#23303a';c.lineWidth=4;c.beginPath();c.arc(0,y-44,10,3.1,6.3);c.stroke();c.fillStyle='#fff3c4';c.fillRect(-15,y-35,30,43);blob(0,y-10,8*f,14*f,'#f08a00');blob(0,y-6,4,8*f,'#ffd13b')}
  for(const s of G.stones){const x=s.x+Math.sin(time*s.sp+s.ph)*s.a,y=-s.y;blob(x+3,y+7,s.r,s.r*.9,'#0003');blob(x,y,s.r,s.r,'#59636b');blob(x-2,y-3,s.r-4,s.r-5,'#87929a')}
  if(mode!=='home')drawBall();
+ if(G.bear&&mode!=='home'){const B=G.bear,y0=B.y;if(y0>lo-80&&y0<hi+80){const x0=pathX(Math.max(0,y0));bear(x0-22,-(y0+6),0);bear(x0+22,-(y0-10),1.7)}}
  // signs hang over the paths
  for(const b of G.blanks)if(b.sy>lo&&b.sy<hi)for(const l of b.lanes){if(!l.on&&!l.bad)continue;const x=l.x,y=-b.sy,w=l.sw/2;c.globalAlpha=l.bad?.45:1;
   c.fillStyle='#6b4226';c.fillRect(x-w+6,y-14,7,42);c.fillRect(x+w-13,y-14,7,42);c.fillStyle='#0003';rr(x-w,y-17,w*2,42);c.fillStyle=l.took||l.hint||lit===l.word.toLowerCase()&&b===G.blanks[G.cur]?'#ffd13b':'#fff';rr(x-w,y-22,w*2,42);
   c.fillStyle='#23303a';c.textAlign='center';c.textBaseline='middle';fit(l.word,w*2-12,27);c.fillText(l.word,x,y);if(l.bad){c.strokeStyle='#d93a2b';c.lineWidth=5;c.beginPath();c.moveTo(x-w+8,y+8);c.lineTo(x+w-8,y-8);c.stroke()}c.globalAlpha=1}
  for(const f of fx){c.globalAlpha=Math.min(1,f.l*2);if(f.q){c.fillStyle=f.c;c.save();c.translate(f.x,-f.y);c.rotate(f.l*6+f.x);c.fillRect(-f.s/2,-f.s/2,f.s,f.s*1.5);c.restore()}else blob(f.x,-f.y,f.s*f.l+1,f.s*f.l+1,f.c)}
  c.globalAlpha=1;c.restore();
+ if(G.bear&&mode==='play'){const B=G.bear,g=ball.y-B.y,sy=by+K*(cam-B.y);
+  if(g<300){c.globalAlpha=Math.max(0,Math.min(.55,(300-g)/300*.55))*(calm?1:.8+Math.sin(time*8)*.2);const gr=c.createLinearGradient(0,H,0,H*.55);gr.addColorStop(0,'#b3261e');gr.addColorStop(1,'#b3261e00');c.fillStyle=gr;c.fillRect(0,H*.55,W,H*.45);c.globalAlpha=1}
+  if(sy>H-10&&B.wait<=0){c.fillStyle='#23303acc';c.beginPath();if(c.roundRect)c.roundRect(W/2-74,H-56,148,42,21);else c.rect(W/2-74,H-56,148,42);c.fill();
+   c.save();c.translate(W/2-46,H-31);c.scale(.62,.62);bear(0,0,0);c.restore();
+   c.fillStyle='#fff';c.font='800 15px Nunito,system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('Bears: '+Math.max(1,Math.round(g/10))+' steps',W/2-26,H-35)}}
  if(joy&&mode==='play'){c.lineWidth=3;c.strokeStyle='#ffffff90';c.beginPath();c.arc(joy.ox,joy.oy,50,0,7);c.stroke();c.fillStyle='#ffffffa0';c.beginPath();c.arc(joy.x,joy.y,18,0,7);c.fill()}}
+function bear(x,y,ph){const k=calm?0:Math.sin(time*13+ph),q=1.15;c.save();c.translate(x,y+k*2);c.scale(q,q);
+ blob(2,10,17,9,'#0003');                                   // shadow
+ c.fillStyle='#5a3a24';for(const[lx,ly]of[[-11,-3],[11,-3],[-10,9],[10,9]]){c.beginPath();c.ellipse(lx,ly+(lx*ly>0?k:-k)*3,5,6.5,0,0,7);c.fill()}
+ blob(0,2,14,15,'#7a4d2e');blob(0,-14,11,10,'#7a4d2e');     // body, head
+ blob(-8,-22,4.5,4.5,'#7a4d2e');blob(8,-22,4.5,4.5,'#7a4d2e');blob(-8,-22,2.2,2.2,'#c98d63');blob(8,-22,2.2,2.2,'#c98d63');
+ blob(0,-9,5.5,4.2,'#d9a77d');blob(0,-11,2.2,1.6,'#2a1a10');blob(-4.5,-16,1.7,1.9,'#2a1a10');blob(4.5,-16,1.7,1.9,'#2a1a10');
+ c.restore()}
 function rr(x,y,w,h){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,10);else c.rect(x,y,w,h);c.fill()}
 function drawBall(){const b=ball,s=b.fall?Math.max(0,1-b.fall/.6):1;if(!s||b.safe>0&&(b.safe*12|0)%2&&!calm)return;const x=b.x,y=-b.y+(b.fall?b.fall*26:0),q=R*s;
  if(!b.fall){blob(x,y,q*2.5,q*2.5,'#ffd13b40');blob(x+4,y+8,q,q*.85,'#0000002e')}
@@ -374,10 +400,10 @@ addEventListener('blur',()=>{keys={};joy=null});
 /* ---------- screens ---------- */
 const stars=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.8 9.3l7.1-.9z"/></svg>`).join('');
 function show(id){for(const i of['home','hud','ready','done','edit'])$(i).hidden=!(i===id||i==='hud'&&(id==='ready'||id==='play')||i==='home'&&id==='edit')}
-function open(v){hush();load(v);mode='ready';keys={};{const f=fileFor(v);if(f&&ac)fetchClips(f).catch(()=>{})}$('ref').textContent=v.ref;drawVerse($('vt'),G);$('msg').classList.remove('on');$('rr').textContent=v.ref;$('rv').textContent=plain(v.text);show('ready');$('hud').hidden=true}
+function open(v){hush();load(v);mode='ready';keys={};{const f=fileFor(v);if(f&&ac)fetchClips(f).catch(()=>{})}$('ref').textContent=v.ref;drawVerse($('vt'),G);$('msg').classList.remove('on');$('rr').textContent=v.ref;$('rv').textContent=plain(v.text);$('rb').hidden=!G.bear;show('ready');$('hud').hidden=true}
 function home(){hush();mode='home';const n=next();load(n);show('home');
  $('play').textContent='Play '+n.ref;
- $('diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button data-k="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('');$('dnote').textContent=DIFF[S.diff].t;
+ const ds=Object.entries(DIFF).filter(([k,d])=>!d.secret||S.secret);if(!DIFF[S.diff]||DIFF[S.diff].secret&&!S.secret)S.diff='easy';$('diff').style.gridTemplateColumns=`repeat(${ds.length},1fr)`;$('diff').innerHTML=ds.map(([k,d])=>`<button data-k="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('');$('dnote').textContent=DIFF[S.diff].t;
  $('balls').innerHTML=BALLS.map((b,i)=>`<button data-i="${i}" aria-pressed="${S.ball===i}" aria-label="${['Red','Blue','Gold','Green'][i]} ball"><i style="background:${b}"></i></button>`).join('');
  $('sw').setAttribute('aria-pressed',S.read);$('voices').innerHTML=Object.entries(VOICES).filter(([k])=>k!=='device'||canTalk).map(([k,[n,d]])=>`<button data-k="${k}" aria-pressed="${S.voice===k}"><b>${n}</b><span>${d}</span></button>`).join('');
  $('list').replaceChildren(...VERSES.map(row));
@@ -385,6 +411,8 @@ function home(){hush();mode='home';const n=next();load(n);show('home');
 const next=()=>all().find(v=>!S.stars[v.id])||all()[0];
 function row(v){const b=document.createElement('button');b.className='lv';const t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span'),k=document.createElement('div');n.textContent=v.ref;s.textContent=plain(v.text);t.append(n,s);k.className='stars';k.innerHTML=stars(S.stars[v.id]||0);k.setAttribute('role','img');k.setAttribute('aria-label',(S.stars[v.id]||0)+' of 3 stars');b.append(t,k);b.onclick=()=>open(v);return b}
 $('play').onclick=()=>open(next());
+{let taps=0,tt=0;$('home').querySelector('h1').addEventListener('click',()=>{const now=Date.now();taps=now-tt<1500?taps+1:1;tt=now;
+ if(taps>=7){taps=0;wake();if(!S.secret){S.secret=true;S.diff='elisha';save();home();tone([196,247,294,392],.11,'triangle',.14,.4);$('dnote').textContent='You found the secret Elisha challenge! '+DIFF.elisha.t}}})}
 $('diff').onclick=e=>{const k=e.target.dataset.k;if(k){S.diff=k;save();home()}};
 $('balls').onclick=e=>{const k=e.target.closest('button');if(k){S.ball=+k.dataset.i;save();home()}};
 $('sw').onclick=()=>{S.read=!S.read;save();$('sw').setAttribute('aria-pressed',S.read);if(!S.read)hush()};
