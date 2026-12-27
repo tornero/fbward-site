@@ -3,6 +3,8 @@ on:
   push:
     paths: ["game/index.html", "scripts/make_voices.py", ".github/workflows/voices.yml"]
   workflow_dispatch:
+  schedule:
+    - cron: "41 7 * * *"
 permissions:
   contents: write
 concurrency:
@@ -11,7 +13,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -27,7 +29,7 @@ jobs:
           pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
           pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" soundfile "numpy<2.3"
           python scripts/make_voices.py
-      - if: steps.check.outputs.missing != '0'
+      - if: always() && steps.check.outputs.missing != '0'
         run: |
           git config user.name "voice-recorder"
           git config user.email "actions@users.noreply.github.com"

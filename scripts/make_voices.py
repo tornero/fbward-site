@@ -67,8 +67,13 @@ def clip_texts(v):
 import numpy as np, soundfile as sf
 from kokoro import KPipeline
 SR = 24000
+import time
+START = time.time()
 pipes = {}
 for v, vk in todo:
+    if time.time() - START > 60 * 60:
+        print("time's up for this run; the next run records the rest")
+        break
     lang, vid = VOICES[vk]
     pipe = pipes.get(lang) or pipes.setdefault(lang, KPipeline(lang_code=lang))
     audio, index, pos = [np.zeros(int(SR * 0.2), dtype=np.float32)], {}, 0.2
