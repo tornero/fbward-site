@@ -8,16 +8,16 @@ import json, re, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ART = [
-    ("good-shepherd",   "Plockhorst Good Shepherd",                 "The Good Shepherd",               "John 10:11"),
-    ("children",        "Plockhorst Christ blessing the children",  "Jesus Blesses the Children",       "Mark 10:14"),
-    ("nativity",        "Honthorst Adoration of the Shepherds 1622","The Shepherds Find Baby Jesus",   "Luke 2:16"),
-    ("shepherds-angel", "Carl Bloch shepherds angel",               "Angels Visit the Shepherds",      "Luke 2:10–11"),
-    ("temple-boy",      "Heinrich Hofmann Christ in the Temple 1881","Young Jesus at the Temple",       "Luke 2:46–47"),
-    ("sermon-mount",    "Carl Bloch Sermon on the Mount",           "The Sermon on the Mount",         "Matthew 5:1–2"),
-    ("bethesda",        "Carl Bloch Bethesda healing",              "Jesus Heals at Bethesda",         "John 5:8"),
-    ("gethsemane",      "Heinrich Hofmann Christ in Gethsemane",    "Jesus Prays in Gethsemane",       "Luke 22:42"),
-    ("resurrection",    "Carl Bloch resurrection 1873",             "He Is Risen",                     "Matthew 28:6"),
-    ("noahs-ark",       "Edward Hicks Noah's Ark 1846",             "Noah’s Ark",                      "Genesis 7:1"),
+    ("good-shepherd",   "Plockhorst Good Shepherd",                   "The Good Shepherd",             "John 10:11"),
+    ("children",        "Christ blessing the children painting",      "Jesus Blesses the Children",    "Mark 10:14"),
+    ("nativity",        "Honthorst Adoration of the Shepherds",       "The Shepherds Find Baby Jesus", "Luke 2:16"),
+    ("shepherds-angel", "Bloch Shepherds Angel",                      "Angels Visit the Shepherds",    "Luke 2:10–11"),
+    ("temple-boy",      "Hofmann Jesus temple",                       "Young Jesus at the Temple",     "Luke 2:46–47"),
+    ("sermon-mount",    "Bloch Sermon on the Mount",                  "The Sermon on the Mount",       "Matthew 5:1–2"),
+    ("bethesda",        "Bloch Bethesda",                             "Jesus Heals at Bethesda",       "John 5:8"),
+    ("gethsemane",      "Hofmann Gethsemane",                         "Jesus Prays in Gethsemane",     "Luke 22:42"),
+    ("resurrection",    "Carl Bloch Resurrection",                    "He Is Risen",                   "Matthew 28:6"),
+    ("noahs-ark",       "Edward Hicks Noah's Ark 1846",               "Noah’s Ark",                    "Genesis 7:1"),
 ]
 API = "https://commons.wikimedia.org/w/api.php"
 UA = {"User-Agent": "FBWardPuzzle/1.0 (https://fbward.org; https://github.com/tornero/fbward-site) python-urllib", "Accept": "application/json"}
@@ -60,17 +60,18 @@ def info_for(pages):
     return out
 
 
+PICKS = {}  # id -> exact File: title to prefer
 common = {"prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": "1600"}
 manifest, candidates = [], {}
 for aid, q, title, ref in ART:
     if q.startswith("File:"):
         res = api({**common, "titles": q})
     else:
-        res = api({**common, "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": "6", "gsrlimit": "6"})
+        res = api({**common, "generator": "search", "gsrsearch": q, "gsrnamespace": "6", "gsrlimit": "10"})
     pages = sorted(res.get("query", {}).get("pages", []), key=lambda p: p.get("index", 0))
     found = info_for(pages)
     candidates[aid] = found
-    pick = next((f for f in found if f["thumb"] and (f["w"] or 0) >= 900 and "public domain" in f["license"].lower()), None)
+    pick = PICKS.get(aid) and next((f for f in found if f["file"] == PICKS[aid]), None) or next((f for f in found if f["thumb"] and (f["w"] or 0) >= 900 and any(x in f["license"].lower() for x in ("public domain", "cc0", "no restrictions"))), None)
     if not pick:
         print("No public-domain pick for", aid)
         continue
