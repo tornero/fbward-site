@@ -1,0 +1,21 @@
+name: Fetch puzzle art
+on:
+  push:
+    paths: ["scripts/fetch_art.py", ".github/workflows/art.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/fetch_art.py
+      - run: |
+          git config user.name "art-fetch"
+          git config user.email "actions@users.noreply.github.com"
+          git add game/puzzle/art
+          git diff --cached --quiet && exit 0
+          git commit -m "Fetch puzzle art from Wikimedia Commons"
+          git pull --rebase origin main
+          git push
