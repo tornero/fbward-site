@@ -1,5 +1,57 @@
 [
  {
+  "id": "good-shepherd",
+  "title": "The Good Shepherd",
+  "ref": "John 10:11",
+  "src": "art/good-shepherd.jpg",
+  "w": 1156,
+  "h": 1700,
+  "artist": "Bernhard Plockhorst",
+  "date": "",
+  "license": "Public domain",
+  "file": "File:Bernhard Plockhorst - Good Shephard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg"
+ },
+ {
+  "id": "shepherds-angel",
+  "title": "Angels Visit the Shepherds",
+  "ref": "Luke 2:10–11",
+  "src": "art/shepherds-angel.jpg",
+  "w": 1024,
+  "h": 1122,
+  "artist": "Carl Bloch",
+  "date": "1879date QS:P571,+1879-00-00T00:00:00Z/9",
+  "license": "Public domain",
+  "file": "File:The Shepherds and the Angel.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Shepherds_and_the_Angel.jpg"
+ },
+ {
+  "id": "bethesda",
+  "title": "Jesus Heals at Bethesda",
+  "ref": "John 5:8",
+  "src": "art/bethesda.jpg",
+  "w": 902,
+  "h": 1214,
+  "artist": "Bethesda, Md. : National Cancer Institute",
+  "date": "1982",
+  "license": "Public domain",
+  "file": "File:Annual report - National Cancer Institute (U.S.) (IA annualreport19831nati).pdf",
+  "page": "https://commons.wikimedia.org/wiki/File:Annual_report_-_National_Cancer_Institute_(U.S.)_(IA_annualreport19831nati).pdf"
+ },
+ {
+  "id": "gethsemane",
+  "title": "Jesus Prays in Gethsemane",
+  "ref": "Luke 22:42",
+  "src": "art/gethsemane.jpg",
+  "w": 1141,
+  "h": 1600,
+  "artist": "Heinrich Hofmann",
+  "date": "1886date QS:P571,+1886-00-00T00:00:00Z/9",
+  "license": "Public domain",
+  "file": "File:Christ in Gethsemane.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Christ_in_Gethsemane.jpg"
+ },
+ {
   "id": "resurrection",
   "title": "He Is Risen",
   "ref": "Matthew 28:6",
@@ -11,5 +63,18 @@
   "license": "Public domain",
   "file": "File:Carl Heinrich Bloch - The Resurrection.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Carl_Heinrich_Bloch_-_The_Resurrection.jpg"
+ },
+ {
+  "id": "noahs-ark",
+  "title": "Noah’s Ark",
+  "ref": "Genesis 7:1",
+  "src": "art/noahs-ark.jpg",
+  "w": 4096,
+  "h": 3538,
+  "artist": "Edward Hicks, American, 1780 - 1849  Jacquemart de Hesdin",
+  "date": "1846date QS:P571,+1846-00-00T00:00:00Z/9",
+  "license": "CC0",
+  "file": "File:Noah's Ark by Edward Hicks, 1846 (Philadelphia museum of art).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Noah%27s_Ark_by_Edward_Hicks,_1846_(Philadelphia_museum_of_art).jpg"
  }
 ]
