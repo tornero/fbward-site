@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Light my path</title>
-<meta name="claude:search" content="A rolling-ball game for learning Bible verses. The player drags a finger to steer a marble along raised paths, over a lagoon, a canyon or a night forest, and picks the path whose sign holds the missing word. Wrong words crumble. Includes twelve King James verses, three difficulty levels plus a hidden Elisha challenge with two chasing bears, a choice of recorded reading voices, stars, and a form to add your own verses. Similar to a marble run, tilt maze or fill-in-the-blank memory verse game.">
+<meta name="claude:search" content="A rolling-ball game for learning Bible verses. The player drags a finger to steer a marble along raised paths, over a lagoon, a canyon or a night forest, and picks the path whose sign holds the missing word. Wrong words crumble. Includes verses from the Old Testament, New Testament, Book of Mormon, Doctrine and Covenants and Articles of Faith, three difficulty levels plus a hidden challenge for each book (bears, Roman soldiers, arrows, a mob or an elephant), a choice of recorded reading voices, stars, and a form to add your own verses. Similar to a marble run, tilt maze or fill-in-the-blank memory verse game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -50,6 +50,9 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
 #voices [aria-pressed=true]{background:var(--sea);color:#fff}#voices [aria-pressed=true] span{color:#fff}
 #vnote{margin:8px 2px 0;font-size:15px;color:var(--soft)}
 #list{display:grid;gap:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:thin}
+.tabs button{flex:none;background:#fff;padding:0 14px;font-weight:800;box-shadow:0 2px 0 #e6d3ac;white-space:nowrap}
+.tabs [aria-pressed=true]{background:var(--sea);color:#fff;box-shadow:none}
 .lv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;width:100%;background:#fff;padding:10px 14px;box-shadow:0 2px 0 #e6d3ac}
 .lv b{font:400 20px/1.2 "Lilita One",Nunito,sans-serif;display:block}
 .lv span{display:block;font-size:14px;line-height:1.35;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -65,9 +68,11 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
   <div class="row"><div id="balls" role="group" aria-label="Ball color"></div><button id="sw">Read words aloud</button></div>
   <h2>Who reads to you?</h2>
   <div id="voices" role="group" aria-label="Reading voice"></div><p id="vnote" role="status">Tap a voice to hear it.</p>
-  <h2>Pick a verse</h2><div id="list"></div>
-  <h2>Your verses</h2><div id="mine" style="display:grid;gap:8px"></div>
-  <button class="alt" id="add" style="margin-top:10px">Add a verse</button>
+  <h2>Pick a verse</h2>
+  <div class="tabs" id="cats" role="group" aria-label="Scripture book"></div>
+  <div id="list"></div>
+  <div id="minebox" hidden><div id="mine" style="display:grid;gap:8px"></div>
+  <button class="alt" id="add" style="margin-top:10px">Add a verse</button></div>
   <p><a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:#075058;font-weight:800">Back to the ward website</a></p>
   <p style="font-size:14px;color:var(--soft)">Built-in verses are from the King James Version. Stars and your own verses are saved on this device only. Verses you add are read by your device’s own voice.</p>
  </div>
@@ -125,25 +130,20 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
 <script>
 {
 /* ---------- verses: [right word|trick word|trick word] ---------- */
-const VERSES=[
-['Psalm 46:10, first part','Be [still|loud|quick], and [know|guess|hope] that I am [God|king|here].'],
-['Genesis 1:1','In the [beginning|morning|garden] God created the [heaven|ocean|forest] and the [earth|moon|city].'],
-['Psalm 23:1','The LORD is my [shepherd|soldier|teacher]; I shall not [want|sleep|run].'],
-['1 John 4:19','We [love|thank|follow] him, because he [first|always|gently] [loved|found|made] us.'],
-['Psalm 56:3','What time I am [afraid|hungry|happy], I will [trust|hide|sing] in [thee|them|gold].'],
-['Psalm 119:105','Thy [word|hand|song] is a [lamp|sword|river] unto my [feet|eyes|hands], and a [light|gate|map] unto my [path|house|boat].'],
-['Philippians 4:13','I can do [all|some|many] things through [Christ|Peter|David] which [strengtheneth|followeth|remembereth] me.'],
-['Psalm 118:24','This is the [day|hour|road] which the LORD hath made; we will [rejoice|rest|wait] and be [glad|quiet|strong] in it.'],
-['Proverbs 3:5','[Trust|Sing|Rest] in the LORD with all thine [heart|house|hands]; and [lean|walk|look] not unto thine own [understanding|strength|treasure].'],
-['Ephesians 4:32',"And be ye [kind|brave|fair] one to another, [tenderhearted|lighthearted|coldhearted], [forgiving|teaching|helping] one another, even as God for Christ's sake hath [forgiven|chosen|called] you."],
-['Joshua 1:9','Have not I commanded thee? Be [strong|gentle|quiet] and of a good [courage|temper|voice]; be not [afraid|asleep|late], neither be thou dismayed: for the LORD thy God is [with|above|behind] thee whithersoever thou [goest|sleepest|hidest].'],
-['John 3:16','For God so [loved|made|saw] the [world|sky|sea], that he gave his only begotten [Son|lamb|gift], that whosoever [believeth|runneth|singeth] in him should not [perish|worry|wander], but have everlasting [life|gold|sleep].']
-].map(([ref,text])=>({id:ref,ref,text}));
+const VERSES=/*VERSES*/[{"cat": "ot","ref": "Psalm 46:10, first part","text": "Be [still|loud|quick], and [know|guess|hope] that I am [God|king|here].","rec": 0},{"cat": "ot","ref": "Genesis 1:1","text": "In the [beginning|morning|garden] God created the [heaven|ocean|forest] and the [earth|moon|city].","rec": 1},{"cat": "ot","ref": "Psalm 23:1","text": "The LORD is my [shepherd|soldier|teacher]; I shall not [want|sleep|run].","rec": 2},{"cat": "ot","ref": "Psalm 56:3","text": "What time I am [afraid|hungry|happy], I will [trust|hide|sing] in [thee|them|gold].","rec": 4},{"cat": "ot","ref": "Psalm 119:105","text": "Thy [word|hand|song] is a [lamp|sword|river] unto my [feet|eyes|hands], and a [light|gate|map] unto my [path|house|boat].","rec": 5},{"cat": "ot","ref": "Psalm 118:24","text": "This is the [day|hour|road] which the LORD hath made; we will [rejoice|rest|wait] and be [glad|quiet|strong] in it.","rec": 7},{"cat": "ot","ref": "Proverbs 3:5","text": "[Trust|Sing|Rest] in the LORD with all thine [heart|house|hands]; and [lean|walk|look] not unto thine own [understanding|strength|treasure].","rec": 8},{"cat": "ot","ref": "Joshua 1:9","text": "Have not I commanded thee? Be [strong|gentle|quiet] and of a good [courage|temper|voice]; be not [afraid|asleep|late], neither be thou dismayed: for the LORD thy God is [with|above|behind] thee whithersoever thou [goest|sleepest|hidest].","rec": 10},{"cat": "nt","ref": "1 John 4:19","text": "We [love|thank|follow] him, because he [first|always|gently] [loved|found|made] us.","rec": 3},{"cat": "nt","ref": "Philippians 4:13","text": "I can do [all|some|many] things through [Christ|Peter|David] which [strengtheneth|followeth|remembereth] me.","rec": 6},{"cat": "nt","ref": "Ephesians 4:32","text": "And be ye [kind|brave|fair] one to another, [tenderhearted|lighthearted|coldhearted], [forgiving|teaching|helping] one another, even as God for Christ's sake hath [forgiven|chosen|called] you.","rec": 9},{"cat": "nt","ref": "John 3:16","text": "For God so [loved|made|saw] the [world|sky|sea], that he gave his only begotten [Son|lamb|gift], that whosoever [believeth|runneth|singeth] in him should not [perish|worry|wander], but have everlasting [life|gold|sleep].","rec": 11},{"cat": "nt","ref": "Matthew 5:16","text": "Let your [light|voice|name] so [shine|ring|grow] before men, that they may see your good [works|shoes|songs], and glorify your [Father|neighbor|teacher] which is in heaven.","rec": "matthew-5-16"},{"cat": "nt","ref": "John 14:15","text": "If ye [love|know|need] me, [keep|count|share] my [commandments|footsteps|pictures].","rec": "john-14-15"},{"cat": "nt","ref": "John 13:34","text": "A new [commandment|song|house] I give unto you, That ye [love|help|greet] one another; as I have [loved|taught|called] you, that ye also love one another.","rec": "john-13-34"},{"cat": "nt","ref": "Luke 2:52","text": "And Jesus increased in [wisdom|money|music] and [stature|stories|strength], and in favour with [God|kings|friends] and man.","rec": "luke-2-52"},{"cat": "bom","ref": "1 Nephi 3:7, first part","text": "I will [go|sit|wait] and [do|see|hear] the things which the Lord hath [commanded|forgotten|hidden].","rec": "1-nephi-3-7-first-part"},{"cat": "bom","ref": "Mosiah 2:17, last part","text": "When ye are in the [service|story|garden] of your fellow [beings|travelers|neighbors] ye are only in the service of your [God|king|friends].","rec": "mosiah-2-17-last-part"},{"cat": "bom","ref": "2 Nephi 2:25","text": "[Adam|Abel|Noah] fell that men might [be|go|sleep]; and men are, that they might have [joy|gold|rest].","rec": "2-nephi-2-25"},{"cat": "bom","ref": "Alma 37:6, part","text": "By [small|big|loud] and [simple|heavy|secret] things are [great|tiny|hidden] things brought to pass.","rec": "alma-37-6-part"},{"cat": "bom","ref": "Alma 37:35","text": "O, [remember|forget|listen], my son, and learn [wisdom|songs|games] in thy [youth|house|garden]; yea, learn in thy youth to keep the [commandments|sheep|treasures] of God.","rec": "alma-37-35"},{"cat": "bom","ref": "2 Nephi 32:3, last part","text": "Feast upon the [words|bread|fruit] of Christ; for behold, the words of Christ will [tell|hide|sing] you all things what ye should [do|eat|buy].","rec": "2-nephi-32-3-last-part"},{"cat": "bom","ref": "Moroni 10:5","text": "And by the power of the Holy [Ghost|King|Mountain] ye may [know|forget|wish] the [truth|time|road] of all things.","rec": "moroni-10-5"},{"cat": "bom","ref": "Ether 12:27, last part","text": "Then will I make [weak|small|old] things become [strong|quiet|green] unto them.","rec": "ether-12-27-last-part"},{"cat": "dc","ref": "Doctrine and Covenants 18:10","text": "Remember the [worth|color|names] of [souls|stars|sheep] is [great|small|hidden] in the sight of God.","rec": "dc-18-10"},{"cat": "dc","ref": "Doctrine and Covenants 19:23","text": "[Learn|Hide|Run] of me, and [listen|travel|whisper] to my words; walk in the [meekness|meadows|morning] of my Spirit, and you shall have [peace|gold|bread] in me.","rec": "dc-19-23"},{"cat": "dc","ref": "Doctrine and Covenants 6:36","text": "[Look|Shout|Point] unto me in every [thought|corner|cloud]; [doubt|sing|sleep] not, [fear|eat|run] not.","rec": "dc-6-36"},{"cat": "dc","ref": "Doctrine and Covenants 64:33","text": "Wherefore, be not [weary|hungry|silly] in well-doing, for ye are laying the [foundation|carpet|table] of a great work. And out of [small|loud|cold] things proceedeth that which is [great|lost|late].","rec": "dc-64-33"},{"cat": "dc","ref": "Doctrine and Covenants 68:28","text": "And they shall also teach their [children|chickens|neighbors] to [pray|dance|swim], and to [walk|jump|sleep] uprightly before the Lord.","rec": "dc-68-28"},{"cat": "dc","ref": "Doctrine and Covenants 88:63","text": "Draw [near|back|pictures] unto me and I will draw near unto you; [seek|hide|wait] me diligently and ye shall [find|lose|call] me; ask, and ye shall [receive|forget|repeat]; [knock|yell|wave], and it shall be opened unto you.","rec": "dc-88-63"},{"cat": "dc","ref": "Doctrine and Covenants 82:10","text": "I, the Lord, am [bound|lost|tired] when ye [do|hear|sing] what I say; but when ye do not what I say, ye have no [promise|pockets|problem].","rec": "dc-82-10"},{"cat": "aof","ref": "Articles of Faith 1:1","text": "We believe in [God|gold|stars], the Eternal [Father|Mountain|River], and in His [Son|house|word], Jesus Christ, and in the Holy [Ghost|Land|Book].","rec": "aof-1-1"},{"cat": "aof","ref": "Articles of Faith 1:2","text": "We believe that men will be [punished|rewarded|counted] for their own [sins|songs|steps], and not for [Adam's|Noah's|Moses'] transgression.","rec": "aof-1-2"},{"cat": "aof","ref": "Articles of Faith 1:3","text": "We believe that through the [Atonement|kindness|teaching] of Christ, all mankind may be [saved|famous|happy], by [obedience|accident|wishing] to the laws and [ordinances|holidays|stories] of the Gospel.","rec": "aof-1-3"},{"cat": "aof","ref": "Articles of Faith 1:4","text": "We believe that the first [principles|presidents|pictures] and ordinances of the Gospel are: first, [Faith|Fame|Fear] in the Lord Jesus Christ; second, [Repentance|Patience|Rest]; third, [Baptism|Breakfast|Banners] by immersion for the remission of sins; fourth, Laying on of [hands|books|crowns] for the gift of the Holy Ghost.","rec": "aof-1-4"},{"cat": "aof","ref": "Articles of Faith 1:5","text": "We believe that a man must be [called|hired|voted] of God, by [prophecy|lottery|election], and by the laying on of [hands|coins|stones] by those who are in [authority|costume|line], to preach the Gospel and administer in the ordinances thereof.","rec": "aof-1-5"},{"cat": "aof","ref": "Articles of Faith 1:6","text": "We believe in the same [organization|building|music] that existed in the Primitive Church, namely, [apostles|soldiers|farmers], [prophets|pilots|princes], pastors, [teachers|tailors|tourists], evangelists, and so forth.","rec": "aof-1-6"},{"cat": "aof","ref": "Articles of Faith 1:7","text": "We believe in the gift of [tongues|toys|treasure], [prophecy|poetry|pottery], [revelation|recreation|reflection], visions, [healing|hiding|hunting], interpretation of tongues, and so forth.","rec": "aof-1-7"},{"cat": "aof","ref": "Articles of Faith 1:8","text": "We believe the [Bible|newspaper|almanac] to be the word of God as far as it is [translated|transported|traded] correctly; we also believe the Book of [Mormon|Moses|Mountains] to be the [word|work|world] of God.","rec": "aof-1-8"},{"cat": "aof","ref": "Articles of Faith 1:9","text": "We believe all that God has [revealed|rented|refused], all that He does now reveal, and we believe that He will yet reveal many [great|grumpy|green] and [important|impossible|imaginary] things pertaining to the [Kingdom|kitchen|castle] of God.","rec": "aof-1-9"},{"cat": "aof","ref": "Articles of Faith 1:10","text": "We believe in the literal [gathering|guessing|gardening] of Israel and in the restoration of the Ten [Tribes|Towers|Trains]; that Zion (the New [Jerusalem|Bethlehem|Nazareth]) will be built upon the American [continent|coastline|canal]; that Christ will [reign|rest|ride] personally upon the earth; and, that the earth will be [renewed|removed|rented] and receive its paradisiacal glory.","rec": "aof-1-10"},{"cat": "aof","ref": "Articles of Faith 1:11","text": "We claim the [privilege|prize|puzzle] of [worshiping|watching|whistling] Almighty God according to the dictates of our own [conscience|calendar|cousins], and [allow|ask|tell] all men the same privilege, let them worship how, where, or what they may.","rec": "aof-1-11"},{"cat": "aof","ref": "Articles of Faith 1:12","text": "We believe in being [subject|sorry|silent] to kings, [presidents|pirates|painters], rulers, and magistrates, in [obeying|ignoring|opening], honoring, and [sustaining|sneezing|sailing] the [law|lake|lawn].","rec": "aof-1-12"},{"cat": "aof","ref": "Articles of Faith 1:13","text": "We believe in being [honest|hungry|hasty], [true|tall|tired], chaste, benevolent, virtuous, and in doing [good|games|chores] to all men; indeed, we may say that we follow the admonition of [Paul|Peter|Pilate]—We believe all things, we [hope|hide|hum] all things, we have endured many things, and hope to be able to [endure|end|enjoy] all things. If there is anything virtuous, [lovely|lonely|lumpy], or of good report or praiseworthy, we [seek|sell|sweep] after these things.","rec": "aof-1-13"}]/*END*/.map(v=>({id:v.ref,...v}));
 const POOL='river mountain bread garden stone water temple mercy peace king servant angel tree fish boat silver harvest morning desert house sword crown song bird lion gentle quiet hungry brave tall walk sing build carry listen gather follow wander sleep climb whisper'.split(' ');
 const DIFF={easy:{n:'Easy',lanes:2,max:3,hw:56,lane:46,acc:480,rail:1,obs:0,hint:20,t:'Two paths, and rails so the ball can’t fall off. If you’re stuck for 20 seconds, the right path lights up.'},
  medium:{n:'Medium',lanes:3,max:8,hw:44,lane:38,acc:640,rail:0,obs:1,t:'Three paths, no rails, and a few holes and sliding stones.'},
  hard:{n:'Hard',lanes:3,max:8,hw:33,lane:31,acc:780,rail:0,obs:2,t:'Skinny paths, a faster ball, and something in the way every time.'},
- elisha:{n:'Elisha',lanes:3,max:8,hw:40,lane:36,acc:760,rail:0,obs:1,bears:1,secret:1,t:'Secret challenge! Two she-bears are chasing you down the path (2 Kings 2:24). Keep rolling, and pick the right words fast.'}};
+ secret:{n:'Secret',lanes:3,max:8,hw:40,lane:36,acc:760,rail:0,obs:1,secret:1,t:''}};
+/* secret challenges, one per category */
+const CHASE={
+ ot:{n:'Elisha',kind:'bears',who:'Bears',sp:92,per:8,snd:[[98,82],'sawtooth'],t:'Secret challenge! Two she-bears are chasing you down the path (2 Kings 2:24). Keep rolling, and pick the right words fast.',warn:'Watch out: two she-bears are right behind you!',near:'The bears are close! Keep rolling!',caught:['The bears caught up!','Those she-bears are quick! Keep the ball rolling while you choose, and try again.'],win:'You escaped the bears!'},
+ nt:{n:'Centurion',kind:'soldiers',who:'Soldiers',sp:98,per:8,snd:[[150,150],'square'],t:'Secret challenge! A Roman centurion and his soldiers are marching after you. Stay ahead of them!',warn:'Watch out: Roman soldiers are marching right behind you!',near:'The soldiers are close! Keep rolling!',caught:['The soldiers caught up!','Those Roman soldiers march fast! Keep rolling while you choose, and try again.'],win:'You outran the soldiers!'},
+ bom:{n:'Samuel',kind:'arrows',t:'Secret challenge! Like Samuel the Lamanite on the city wall, arrows will fly at you (Helaman 16:2). When a red line flashes, an arrow is coming. Dodge it!',warn:'Watch out: when a red line flashes across the path, an arrow is coming. Dodge it!',win0:'Like Samuel, no arrow could touch you!',win:'You made it through the arrows!'},
+ dc:{n:'Mobs',kind:'mob',who:'Mob',sp:95,per:8,snd:[[180,140],'sawtooth'],t:'Secret challenge! An angry mob is chasing you, like the mobs the early Saints faced. Keep moving!',warn:'Watch out: an angry mob is right behind you!',near:'The mob is close! Keep rolling!',caught:['The mob caught up!','That mob is fast! Keep the ball rolling while you choose, and try again.'],win:'You escaped the mob!'},
+ aof:{n:'Elephant',kind:'elephant',who:'Elephant',sp:88,per:9,snd:[[392,523],'sawtooth'],t:'Secret challenge! An elephant is stomping after you. Keep rolling, or it will catch you!',warn:'Watch out: an elephant is stomping right behind you!',near:'The elephant is close! Keep rolling!',caught:['The elephant caught up!','That elephant is quicker than it looks! Keep rolling while you choose, and try again.'],win:'You escaped the elephant!'}};
+const CATS=[['ot','Old Testament'],['nt','New Testament'],['bom','Book of Mormon'],['dc','Doctrine & Covenants'],['aof','Articles of Faith'],['mine','Your verses']];
 const BALLS=['#e8402f','#2b6be0','#f0a400','#1f9d55'];
 const WORLDS=[
  {g:'#17a2a8',g2:'#0f8791',top:'#ffe3b0',lit:'#fff6cf',side:'#c4854a',line:'#e9c386',kind:'palm'},
@@ -152,11 +152,13 @@ const WORLDS=[
 
 /* ---------- saved things ---------- */
 const $=i=>document.getElementById(i),KEY='light-my-path';
-let S={diff:'easy',ball:0,read:true,voice:'heart',stars:{},mine:[]};
+let S={diff:'easy',ball:0,read:true,voice:'heart',stars:{},mine:[],cat:'ot',secrets:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(S.secret){S.secrets=Object.assign({},S.secrets,{ot:true});delete S.secret}if(S.diff==='elisha')S.diff='secret';if(!CATS.some(c=>c[0]===S.cat))S.cat='ot';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all=()=>VERSES.concat(S.mine);
+const catOf=v=>v.cat||'mine',inCat=k=>k==='mine'?S.mine:VERSES.filter(v=>v.cat===k),unlocked=k=>!!(CHASE[k]&&S.secrets[k]);
 const plain=t=>t.replace(/\[([^\]|]+)[^\]]*\]/g,'$1');
 
 /* ---------- sound ---------- */
@@ -220,7 +222,8 @@ if(!VOICES[S.voice])S.voice='heart';
 const bufs={};let talkId=0,playing=[],lit=null;
 function robot(t){if(!canTalk)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/LORD/g,'Lord'));u.rate=.85;u.lang='en-US';const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),good=vs.find(v=>/premium|enhanced|natural|siri/i.test(v.name));if(good)u.voice=good;speechSynthesis.speak(u)}catch(e){}}
 function hush(){talkId++;lit=null;for(const p of playing)try{p.stop()}catch(e){}playing=[];if(canTalk)try{speechSynthesis.cancel()}catch(e){}}
-const fileFor=v=>{const i=VERSES.findIndex(x=>x.id===v.id);return i<0||S.voice==='device'?null:S.voice+'-'+i};
+const fileFor=v=>v.rec==null||S.voice==='device'?null:S.voice+'-'+v.rec;
+fetch('voice/clips.json').then(r=>r.ok?r.json():{}).then(j=>Object.assign(CLIPS,j)).catch(()=>{});
 function fetchClips(f){return bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>{wake();ac.decodeAudioData(a,y,n)})).catch(e=>{delete bufs[f];throw e})}
 /* play recorded clips one after another; keys like 'full', 'q0', 'w:lamp'. Falls back to the device voice. */
 async function talk(v,keys,text,after){hush();const id=talkId,f=fileFor(v),ix=f&&CLIPS[f];if(!ix)return robot(text);wake();
@@ -256,7 +259,7 @@ function build(v,diff,seed){
  piece([[0,y],[0,y+200]],D.hw);y+=250;piece([[0,y]],92,{hub:1,goal:1});
  const deco=[];for(let i=0;i<y/7;i++){const s=.7+r()*.7,x=(r()-.5)*1500,yy=-500+r()*(y+1300);if(parts.every(p=>yy<p.y0-70||yy>p.y1+70||near(p,x,yy)[0]>p.hw+52*s)&&deco.every(d=>Math.hypot(d.x-x,d.y-yy)>70))deco.push({x,y:yy,s,f:r()})}
  deco.sort((a,b)=>b.y-a.y);
- return{v,D,parts,blanks,holes,stones,bits,end:y,deco,cur:0,wrong:0,bear:D.bears?{y:-320,wait:2.5,growl:0,warned:0}:null}}
+ return{v,D,parts,blanks,holes,stones,bits,end:y,deco,cur:0,wrong:0,chase:null}}
 function pathX(y){for(const b of G.blanks)if(y>b.sy-10&&y<b.end){const l=b.lanes.find(l=>l.ok);return xAt(l,y)}
  for(const p of G.parts)if(!p.hub&&!p.lane&&p.pts.length>1&&y>=p.pts[0][1]&&y<=p.pts[p.pts.length-1][1])return xAt(p,y);return 0}
 function xAt(p,y){const a=p.pts;for(let i=1;i<a.length;i++)if(a[i][1]>=y){const[x0,y0]=a[i-1],[x1,y1]=a[i],t=y1>y0?(y-y0)/(y1-y0):0;return x0+(x1-x0)*t}return a[a.length-1][0]}
@@ -269,7 +272,8 @@ function near(p,x,y){const a=p.pts;let best=[1e9,0,0];
 const R=16;let mode='home',G,world=WORLDS[0],ball,cam=0,time=0,joy=null,keys={},fx=[],msgT=0;
 const spots=[];for(let i=0;i<14;i++){const z=1-2*(i+.5)/14,a=i*2.4,q=Math.sqrt(1-z*z);spots.push([q*Math.cos(a),q*Math.sin(a),z])}
 const reset=()=>{ball={x:0,y:0,vx:0,vy:0,fall:0,cp:[0,0],hub:-1,safe:.4}};
-function load(v){const i=all().findIndex(x=>x.id===v.id);world=WORLDS[Math.max(0,i)%3];G=build(v,S.diff,(Math.random()*1e9)|0);reset();cam=0;fx=[]}
+function load(v){const i=all().findIndex(x=>x.id===v.id),k=catOf(v),sec=S.diff==='secret'&&unlocked(k);world=WORLDS[Math.max(0,i)%3];G=build(v,S.diff==='secret'&&!sec?'hard':S.diff,(Math.random()*1e9)|0);
+ G.chase=sec?Object.assign({},CHASE[k],{y:-320,wait:2.5,growl:0,warned:0,t:1.2,arrows:[],hits:0}):null;reset();cam=0;fx=[]}
 function tell(t,s=2.4){$('msg').textContent=t;$('msg').classList.add('on');msgT=s}
 function drawVerse(el,g){el.replaceChildren(...g.bits.map(b=>{if(typeof b==='string')return document.createTextNode(b);const s=document.createElement('span'),q=g.blanks[b];s.className='bl'+(q.got?' ok':b===g.cur?' now':'');s.textContent=q.got?q.word:'\u00a0';return s}))}
 function askAloud(i){const b=G.blanks[i],k=G.bits.indexOf(i);let pre='';for(let j=0;j<k;j++){const q=G.bits[j];pre+=typeof q==='string'?q:G.blanks[q].word}
@@ -283,10 +287,16 @@ function step(dt){
  if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on');
  if(mode!=='play')return;
  const b=ball,D=G.D;
- if(G.bear){const B=G.bear;if(B.wait>0)B.wait-=dt;else{const gap=b.y-B.y;B.y+=(92+G.cur*8+Math.max(0,gap-650)*.5)*dt;
-  const g2=b.y-B.y;if(g2<300&&!B.warned){B.warned=1;tell('The bears are close! Keep rolling!',2.2)}if(g2>480)B.warned=0;
-  if(g2<220&&(B.growl-=dt)<=0){B.growl=1.6;tone([98,82],.12,'sawtooth',.07,.35)}
-  if(g2<26&&!b.fall){caught();return}}}
+ if(G.chase){const C=G.chase;if(C.wait>0)C.wait-=dt;
+  else if(C.kind==='arrows'){
+   if(!b.fall&&(C.t-=dt)<=0){C.t=Math.max(1.05,2.3-G.cur*.15);const sd=Math.random()<.5?-1:1;C.arrows.push({x:b.x+sd*560,y:b.y+Math.max(-30,Math.min(200,b.vy*.75))+(Math.random()-.5)*50,dir:-sd,warn:.85,vx:0});tone([880],0,'square',.035,.08)}
+   for(const A of C.arrows){if(A.warn>0){A.warn-=dt;if(A.warn<=0){A.vx=A.dir*780;tone([1300,700],.05,'triangle',.06,.15)}}
+    else{const ox=A.x;A.x+=A.vx*dt;if(!b.fall&&b.safe<=0&&Math.abs(A.y-b.y)<R+6&&((ox-b.x)*(A.x-b.x)<=0||Math.abs(A.x-b.x)<R)){A.hit=1;C.hits++;tell('Ouch! Dodge the arrows!',2);drop();return}}}
+   C.arrows=C.arrows.filter(A=>!A.hit&&Math.abs(A.x-b.x)<1000)}
+  else{const gap=b.y-C.y;C.y+=(C.sp+G.cur*C.per+Math.max(0,gap-650)*.5)*dt;
+   const g2=b.y-C.y;if(g2<300&&!C.warned){C.warned=1;tell(C.near,2.2)}if(g2>480)C.warned=0;
+   if(g2<220&&(C.growl-=dt)<=0){C.growl=C.kind==='soldiers'?.55:1.6;tone(C.snd[0],.12,C.snd[1],.07,C.kind==='soldiers'?.12:.35)}
+   if(g2<(C.kind==='elephant'?34:26)&&!b.fall){caught();return}}}
  {const f=G.blanks[G.cur];if(D.hint&&f&&b.hub===G.cur&&!f.hint&&(f.wait=(f.wait||0)+dt)>=D.hint){f.hint=true;const l=f.lanes.find(l=>l.ok);l.hint=true;l.lit=.01;tone([659,880],.14);tell('Follow the light!',3)}}
  if(b.fall){b.fall+=dt;b.x+=b.vx*dt*.4;b.y+=b.vy*dt*.4;if(b.fall>.75){[b.x,b.y]=b.cp;b.vx=b.vy=b.fall=0;b.safe=.5;if(joy){joy.ox=joy.x;joy.oy=joy.y}}return}
  if(b.safe>0){b.safe-=dt}
@@ -311,12 +321,12 @@ function step(dt){
  else if(b.y>G.end-20)finish()}
 function roll(dx,dy){const d=Math.hypot(dx,dy);if(d<1e-6)return;const a=d/R,c=Math.cos(a),s=Math.sin(a),ux=dx/d,uy=dy/d;for(const p of spots){const f=p[0]*ux+p[1]*uy,z=p[2],nf=f*c+z*s;p[2]=z*c-f*s;p[0]+=ux*(nf-f);p[1]+=uy*(nf-f)}}
 function caught(){mode='done';joy=null;hush();tone([140,110,82,65],.13,'sawtooth',.1,.4);if(navigator.vibrate)try{navigator.vibrate([60,40,90])}catch(e){}
- setTimeout(()=>{$('dh').textContent='The bears caught up!';$('ds').innerHTML='';drawVerse($('dv'),G);
+ setTimeout(()=>{$('dh').textContent=G.chase.caught[0];$('ds').innerHTML='';drawVerse($('dv'),G);
   $('dv').append(document.createElement('br'),Object.assign(document.createElement('b'),{textContent:G.v.ref}));
-  $('dn').textContent='Those she-bears are quick! Keep the ball rolling while you choose, and try again.';show('done')},calm?200:700)}
-function finish(){mode='done';joy=null;const st=G.wrong?G.wrong<3?2:1:3,id=G.v.id;S.stars[id]=Math.max(S.stars[id]||0,st);save();
+  $('dn').textContent=G.chase.caught[1];show('done')},calm?200:700)}
+function finish(){mode='done';joy=null;const miss=G.wrong+(G.chase?.hits||0),st=miss?miss<3?2:1:3,id=G.v.id;S.stars[id]=Math.max(S.stars[id]||0,st);save();
  tone([523,659,784,1047,1319],.12);if(!calm)for(let i=0;i<70;i++)fx.push({x:(Math.random()-.5)*300,y:G.end+100+Math.random()*200,vx:(Math.random()-.5)*180,vy:120+Math.random()*180,g:260,l:2.4,c:['#d93a2b','#ffd13b','#fff','#2b6be0'][i%4],s:7,q:1});
- setTimeout(()=>{if(mode!=='done')return;$('dh').textContent=G.bear?'You escaped the bears!':['','You made it!','Well done!','Perfect path!'][st];$('ds').innerHTML=stars(st);drawVerse($('dv'),G);
+ setTimeout(()=>{if(mode!=='done')return;$('dh').textContent=G.chase?(G.chase.kind==='arrows'&&!G.chase.hits?G.chase.win0:G.chase.win):['','You made it!','Well done!','Perfect path!'][st];$('ds').innerHTML=stars(st);drawVerse($('dv'),G);
   $('dv').append(document.createElement('br'),Object.assign(document.createElement('b'),{textContent:G.v.ref}));
   $('dn').textContent=G.wrong?`You took ${G.wrong} wrong path${G.wrong>1?'s':''}. Can you say it without looking?`:'No wrong paths. Can you say it without looking?';
   show('done');if(S.read)readVerse(G.v)},calm?300:1100)}
@@ -339,7 +349,9 @@ function deco(d){c.save();c.translate(d.x,-d.y);c.scale(d.s,d.s);const k=world.k
 function fit(t,w,s){do c.font=s+'px '+FONT;while(c.measureText(t).width>w&&--s>10)}
 function render(){
  c.fillStyle=world.g;c.fillRect(0,0,W,H);
- const by=H*.7;c.save();c.translate(W/2,by);c.scale(K,K);c.translate(0,cam);
+ const by=H*.7;c.save();c.translate(W/2,by);c.scale(K,K);
+ if(G.chase&&G.chase.kind==='elephant'&&mode==='play'&&!calm){const g=ball.y-G.chase.y;if(g<260)c.translate(Math.sin(time*47)*3*(1-g/260),Math.cos(time*39)*2*(1-g/260))}
+ c.translate(0,cam);
  const lo=cam-(H-by)/K-90,hi=cam+by/K+90,hw=W/2/K;
  c.fillStyle=world.g2;for(let y=Math.floor(lo/170);y<=hi/170+1;y++){for(let x=-Math.ceil(hw/260);x<=hw/260+1;x++){c.beginPath();c.ellipse(x*260+(y&1?130:0),-y*170,105,42,0,0,7);c.fill()}}
  for(const d of G.deco)if(d.y>lo&&d.y<hi+60&&Math.abs(d.x)<hw+60)deco(d);
@@ -359,19 +371,53 @@ function render(){
  {const y=-G.end-46,f=1+(calm?0:Math.sin(time*5)*.05),won=mode==='done';c.fillStyle=won?'#ffd13b66':'#ffd13b33';c.beginPath();c.arc(0,y-16,(won?70:40)*f,0,7);c.fill();c.fillStyle='#23303a';c.fillRect(-20,y+8,40,8);c.fillRect(-14,y-42,28,7);c.strokeStyle='#23303a';c.lineWidth=4;c.beginPath();c.arc(0,y-44,10,3.1,6.3);c.stroke();c.fillStyle='#fff3c4';c.fillRect(-15,y-35,30,43);blob(0,y-10,8*f,14*f,'#f08a00');blob(0,y-6,4,8*f,'#ffd13b')}
  for(const s of G.stones){const x=s.x+Math.sin(time*s.sp+s.ph)*s.a,y=-s.y;blob(x+3,y+7,s.r,s.r*.9,'#0003');blob(x,y,s.r,s.r,'#59636b');blob(x-2,y-3,s.r-4,s.r-5,'#87929a')}
  if(mode!=='home')drawBall();
- if(G.bear&&mode!=='home'){const B=G.bear,y0=B.y;if(y0>lo-80&&y0<hi+80){const x0=pathX(Math.max(0,y0));bear(x0-22,-(y0+6),0);bear(x0+22,-(y0-10),1.7)}}
+ if(G.chase&&mode!=='home'){const C=G.chase;if(C.kind==='arrows')drawArrows(C);else{const y0=C.y;if(y0>lo-90&&y0<hi+90)crowd(C.kind,pathX(Math.max(0,y0)),y0)}}
  // signs hang over the paths
  for(const b of G.blanks)if(b.sy>lo&&b.sy<hi)for(const l of b.lanes){if(!l.on&&!l.bad)continue;const x=l.x,y=-b.sy,w=l.sw/2;c.globalAlpha=l.bad?.45:1;
   c.fillStyle='#6b4226';c.fillRect(x-w+6,y-14,7,42);c.fillRect(x+w-13,y-14,7,42);c.fillStyle='#0003';rr(x-w,y-17,w*2,42);c.fillStyle=l.took||l.hint||lit===l.word.toLowerCase()&&b===G.blanks[G.cur]?'#ffd13b':'#fff';rr(x-w,y-22,w*2,42);
   c.fillStyle='#23303a';c.textAlign='center';c.textBaseline='middle';fit(l.word,w*2-12,27);c.fillText(l.word,x,y);if(l.bad){c.strokeStyle='#d93a2b';c.lineWidth=5;c.beginPath();c.moveTo(x-w+8,y+8);c.lineTo(x+w-8,y-8);c.stroke()}c.globalAlpha=1}
  for(const f of fx){c.globalAlpha=Math.min(1,f.l*2);if(f.q){c.fillStyle=f.c;c.save();c.translate(f.x,-f.y);c.rotate(f.l*6+f.x);c.fillRect(-f.s/2,-f.s/2,f.s,f.s*1.5);c.restore()}else blob(f.x,-f.y,f.s*f.l+1,f.s*f.l+1,f.c)}
  c.globalAlpha=1;c.restore();
- if(G.bear&&mode==='play'){const B=G.bear,g=ball.y-B.y,sy=by+K*(cam-B.y);
+ if(G.chase&&G.chase.kind!=='arrows'&&mode==='play'){const C=G.chase,g=ball.y-C.y,sy=by+K*(cam-C.y);
   if(g<300){c.globalAlpha=Math.max(0,Math.min(.55,(300-g)/300*.55))*(calm?1:.8+Math.sin(time*8)*.2);const gr=c.createLinearGradient(0,H,0,H*.55);gr.addColorStop(0,'#b3261e');gr.addColorStop(1,'#b3261e00');c.fillStyle=gr;c.fillRect(0,H*.55,W,H*.45);c.globalAlpha=1}
-  if(sy>H-10&&B.wait<=0){c.fillStyle='#23303acc';c.beginPath();if(c.roundRect)c.roundRect(W/2-74,H-56,148,42,21);else c.rect(W/2-74,H-56,148,42);c.fill();
-   c.save();c.translate(W/2-46,H-31);c.scale(.62,.62);bear(0,0,0);c.restore();
-   c.fillStyle='#fff';c.font='800 15px Nunito,system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('Bears: '+Math.max(1,Math.round(g/10))+' steps',W/2-26,H-35)}}
+  if(sy>H-10&&C.wait<=0){c.fillStyle='#23303acc';c.beginPath();if(c.roundRect)c.roundRect(W/2-84,H-56,168,42,21);else c.rect(W/2-84,H-56,168,42);c.fill();
+   c.save();c.translate(W/2-56,H-31);c.scale(.6,.6);sprite(C.kind,0,0,0);c.restore();
+   c.fillStyle='#fff';c.font='800 15px Nunito,system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(C.who+': '+Math.max(1,Math.round(g/10))+' steps',W/2-36,H-35)}}
  if(joy&&mode==='play'){c.lineWidth=3;c.strokeStyle='#ffffff90';c.beginPath();c.arc(joy.ox,joy.oy,50,0,7);c.stroke();c.fillStyle='#ffffffa0';c.beginPath();c.arc(joy.x,joy.y,18,0,7);c.fill()}}
+function crowd(k,x0,y0){
+ if(k==='bears'){bear(x0-22,-(y0+6),0);bear(x0+22,-(y0-10),1.7)}
+ else if(k==='soldiers'){soldier(x0-28,-(y0+4),0);soldier(x0+28,-(y0+4),1.3);soldier(x0,-(y0-14),2.6)}
+ else if(k==='mob'){const M=[[-36,8,'#3b6fb6','#e0b48c','#5a3a24'],[-13,-2,'#8a5a2b','#c98d63','#2a1a10'],[12,8,'#5f7f3a','#f0c9a0','#a0522d'],[36,-1,'#7b3f8c','#e0b48c','#3a2a20'],[0,-18,'#a33a2a','#c98d63','#1e1e1e']];M.forEach((m,i)=>person(x0+m[0],-(y0+m[1]),i*1.1,m[2],m[3],m[4],i%2))}
+ else if(k==='elephant')elephant(x0,-(y0-8))}
+function sprite(k,x,y,ph){if(k==='bears')bear(x,y,ph);else if(k==='soldiers')soldier(x,y,ph);else if(k==='mob')person(x,y,ph,'#a33a2a','#e0b48c','#2a1a10',0);else if(k==='elephant'){c.save();c.translate(x,y);c.scale(.62,.62);elephant(0,0);c.restore()}}
+function soldier(x,y,ph){const k=calm?0:Math.sin(time*12+ph);c.save();c.translate(x,y+k*1.5);c.scale(1.1,1.1);
+ blob(2,13,14,7,'#0003');c.fillStyle='#4a3a2a';c.fillRect(-7,6+k*3,5,10);c.fillRect(2,6-k*3,5,10);
+ blob(0,2,11,12,'#b3261e');c.fillStyle='#d9a441';c.fillRect(-10,-1,20,4);
+ c.fillStyle='#8f1d16';c.fillRect(-21,-7,10,21);c.strokeStyle='#e6c15a';c.lineWidth=1.5;c.strokeRect(-21,-7,10,21);blob(-16,3.5,2.6,2.6,'#e6c15a');
+ c.strokeStyle='#6b4226';c.lineWidth=2.5;c.beginPath();c.moveTo(14,15);c.lineTo(14,-26);c.stroke();c.fillStyle='#c9ced3';c.beginPath();c.moveTo(14,-33);c.lineTo(10.5,-25);c.lineTo(17.5,-25);c.fill();
+ blob(0,-13,8,8,'#e0b48c');c.fillStyle='#c79a3e';c.beginPath();c.arc(0,-15,9,Math.PI,0);c.fill();c.fillRect(-9,-16,3,7);c.fillRect(6,-16,3,7);
+ c.fillStyle='#c62828';c.beginPath();c.ellipse(0,-25,10,3.6,0,0,7);c.fill();
+ blob(-3,-12,1.4,1.6,'#2a1a10');blob(3,-12,1.4,1.6,'#2a1a10');c.restore()}
+function person(x,y,ph,shirt,skin,hair,fork){const k=calm?0:Math.sin(time*12+ph);c.save();c.translate(x,y+k*1.5);
+ blob(2,13,12,6,'#0003');c.fillStyle='#3d3a36';c.fillRect(-6,6+k*3,5,9);c.fillRect(1,6-k*3,5,9);
+ blob(0,2,10,11,shirt);c.strokeStyle=skin;c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(-8,0);c.lineTo(-13,8);c.moveTo(8,-1);c.lineTo(12,-15);c.stroke();
+ if(fork){c.strokeStyle='#6b4226';c.lineWidth=2;c.beginPath();c.moveTo(12,-6);c.lineTo(12,-30);c.stroke();c.strokeStyle='#9aa1a6';c.lineWidth=1.6;c.beginPath();c.moveTo(8,-36);c.lineTo(8,-30);c.lineTo(16,-30);c.lineTo(16,-36);c.moveTo(12,-36);c.lineTo(12,-30);c.stroke()}
+ else{c.strokeStyle='#6b4226';c.lineWidth=2.5;c.beginPath();c.moveTo(12,-10);c.lineTo(12,-26);c.stroke();const f=calm?1:1+Math.sin(time*20+ph)*.15;blob(12,-31,5*f,7*f,'#f08a00');blob(12,-30,2.6,4*f,'#ffd13b')}
+ blob(0,-12,7.5,7.5,skin);c.fillStyle=hair;c.beginPath();c.arc(0,-14,7.8,Math.PI,0);c.fill();
+ c.strokeStyle='#2a1a10';c.lineWidth=1.4;c.beginPath();c.moveTo(-5,-14);c.lineTo(-1.5,-12.5);c.moveTo(5,-14);c.lineTo(1.5,-12.5);c.stroke();
+ blob(-3,-10.5,1.2,1.3,'#2a1a10');blob(3,-10.5,1.2,1.3,'#2a1a10');c.lineWidth=1.3;c.beginPath();c.arc(0,-5.5,2.6,3.6,5.8);c.stroke();c.restore()}
+function elephant(x,y){const k=calm?0:Math.sin(time*7);c.save();c.translate(x,y+Math.abs(k)*2);c.scale(1.5,1.5);
+ blob(2,18,24,9,'#0003');c.fillStyle='#7d858c';for(const[lx,ly,s]of[[-12,10,1],[12,10,-1],[-11,-2,-1],[11,-2,1]]){c.beginPath();c.ellipse(lx,ly+k*s*2.5,5.5,8,0,0,7);c.fill()}
+ blob(0,4,19,16,'#9aa3aa');
+ blob(-17,-15,11,13,'#8a939a');blob(17,-15,11,13,'#8a939a');blob(-17,-15,7,9,'#d9a5a8');blob(17,-15,7,9,'#d9a5a8');
+ blob(0,-15,12,12,'#a3acb3');blob(-5,-6,2,4,'#fffbe6');blob(5,-6,2,4,'#fffbe6');
+ c.strokeStyle='#a3acb3';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(0,-20);c.quadraticCurveTo(k*6,-34,k*9+4,-38);c.stroke();
+ blob(-5,-18,1.7,2,'#2a1a10');blob(5,-18,1.7,2,'#2a1a10');c.restore()}
+function drawArrows(C){const b=ball;for(const A of C.arrows){const y=-A.y;
+ if(A.warn>0){c.globalAlpha=(calm?.55:.35+Math.abs(Math.sin(time*16))*.45);c.strokeStyle='#d93a2b';c.lineWidth=4;c.setLineDash([14,10]);c.beginPath();c.moveTo(b.x-700,y);c.lineTo(b.x+700,y);c.stroke();c.setLineDash([]);c.globalAlpha=1;continue}
+ c.save();c.translate(A.x,y);c.scale(A.dir,1);c.strokeStyle='#7a4d2e';c.lineWidth=3;c.beginPath();c.moveTo(-40,0);c.lineTo(8,0);c.stroke();
+ c.fillStyle='#8f969b';c.beginPath();c.moveTo(18,0);c.lineTo(6,-6);c.lineTo(6,6);c.fill();
+ c.fillStyle='#d93a2b';c.beginPath();c.moveTo(-40,0);c.lineTo(-48,-6);c.lineTo(-34,-1);c.moveTo(-40,0);c.lineTo(-48,6);c.lineTo(-34,1);c.fill();c.restore()}}
 function bear(x,y,ph){const k=calm?0:Math.sin(time*13+ph),q=1.15;c.save();c.translate(x,y+k*2);c.scale(q,q);
  blob(2,10,17,9,'#0003');                                   // shadow
  c.fillStyle='#5a3a24';for(const[lx,ly]of[[-11,-3],[11,-3],[-10,9],[10,9]]){c.beginPath();c.ellipse(lx,ly+(lx*ly>0?k:-k)*3,5,6.5,0,0,7);c.fill()}
@@ -400,28 +446,31 @@ addEventListener('blur',()=>{keys={};joy=null});
 /* ---------- screens ---------- */
 const stars=n=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.8 9.3l7.1-.9z"/></svg>`).join('');
 function show(id){for(const i of['home','hud','ready','done','edit'])$(i).hidden=!(i===id||i==='hud'&&(id==='ready'||id==='play')||i==='home'&&id==='edit')}
-function open(v){hush();load(v);mode='ready';keys={};{const f=fileFor(v);if(f&&ac)fetchClips(f).catch(()=>{})}$('ref').textContent=v.ref;drawVerse($('vt'),G);$('msg').classList.remove('on');$('rr').textContent=v.ref;$('rv').textContent=plain(v.text);$('rb').hidden=!G.bear;show('ready');$('hud').hidden=true}
+function open(v){hush();load(v);mode='ready';keys={};{const f=fileFor(v);if(f&&ac)fetchClips(f).catch(()=>{})}$('ref').textContent=v.ref;drawVerse($('vt'),G);$('msg').classList.remove('on');$('rr').textContent=v.ref;$('rv').textContent=plain(v.text);$('rb').hidden=!G.chase;$('rb').textContent=G.chase?.warn||'';show('ready');$('hud').hidden=true}
 function home(){hush();mode='home';const n=next();load(n);show('home');
  $('play').textContent='Play '+n.ref;
- const ds=Object.entries(DIFF).filter(([k,d])=>!d.secret||S.secret);if(!DIFF[S.diff]||DIFF[S.diff].secret&&!S.secret)S.diff='easy';$('diff').style.gridTemplateColumns=`repeat(${ds.length},1fr)`;$('diff').innerHTML=ds.map(([k,d])=>`<button data-k="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('');$('dnote').textContent=DIFF[S.diff].t;
+ if(!DIFF[S.diff]||S.diff==='secret'&&!unlocked(S.cat))S.diff=S.diff==='secret'?'hard':'easy';const ds=Object.entries(DIFF).filter(([k,d])=>!d.secret||unlocked(S.cat));$('diff').style.gridTemplateColumns=`repeat(${ds.length},1fr)`;
+ $('diff').innerHTML=ds.map(([k,d])=>`<button data-k="${k}" aria-pressed="${S.diff===k}">${d.secret?CHASE[S.cat].n:d.n}</button>`).join('');$('dnote').textContent=S.diff==='secret'?CHASE[S.cat].t:DIFF[S.diff].t;
+ $('cats').innerHTML=CATS.map(([k,n])=>`<button data-c="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join('');
  $('balls').innerHTML=BALLS.map((b,i)=>`<button data-i="${i}" aria-pressed="${S.ball===i}" aria-label="${['Red','Blue','Gold','Green'][i]} ball"><i style="background:${b}"></i></button>`).join('');
  $('sw').setAttribute('aria-pressed',S.read);$('voices').innerHTML=Object.entries(VOICES).filter(([k])=>k!=='device'||canTalk).map(([k,[n,d]])=>`<button data-k="${k}" aria-pressed="${S.voice===k}"><b>${n}</b><span>${d}</span></button>`).join('');
- $('list').replaceChildren(...VERSES.map(row));
+ const mine=S.cat==='mine';$('list').hidden=mine;$('minebox').hidden=!mine;$('list').replaceChildren(...inCat(S.cat).map(row));
  $('mine').replaceChildren(...S.mine.map(v=>{const d=document.createElement('div');d.className='mine';const x=document.createElement('button');x.className='del';x.textContent='Remove';x.onclick=()=>{if(x.dataset.sure){S.mine=S.mine.filter(q=>q.id!==v.id);delete S.stars[v.id];save();home()}else{x.dataset.sure=1;x.textContent='Really remove?'}};d.append(row(v),x);return d}))}
-const next=()=>all().find(v=>!S.stars[v.id])||all()[0];
+const next=()=>{const l=inCat(S.cat).length?inCat(S.cat):VERSES;return l.find(v=>!S.stars[v.id])||l[0]};
 function row(v){const b=document.createElement('button');b.className='lv';const t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span'),k=document.createElement('div');n.textContent=v.ref;s.textContent=plain(v.text);t.append(n,s);k.className='stars';k.innerHTML=stars(S.stars[v.id]||0);k.setAttribute('role','img');k.setAttribute('aria-label',(S.stars[v.id]||0)+' of 3 stars');b.append(t,k);b.onclick=()=>open(v);return b}
 $('play').onclick=()=>open(next());
 {let taps=0,tt=0;$('home').querySelector('h1').addEventListener('click',()=>{const now=Date.now();taps=now-tt<1500?taps+1:1;tt=now;
- if(taps>=7){taps=0;wake();if(!S.secret){S.secret=true;S.diff='elisha';save();home();tone([196,247,294,392],.11,'triangle',.14,.4);$('dnote').textContent='You found the secret Elisha challenge! '+DIFF.elisha.t}}})}
+ if(taps>=7){taps=0;wake();const k=S.cat;if(CHASE[k]&&!S.secrets[k]){S.secrets[k]=true;S.diff='secret';save();home();tone([196,247,294,392],.11,'triangle',.14,.4);$('dnote').textContent='You found the secret '+CHASE[k].n+' challenge! '+CHASE[k].t}}})}
 $('diff').onclick=e=>{const k=e.target.dataset.k;if(k){S.diff=k;save();home()}};
 $('balls').onclick=e=>{const k=e.target.closest('button');if(k){S.ball=+k.dataset.i;save();home()}};
 $('sw').onclick=()=>{S.read=!S.read;save();$('sw').setAttribute('aria-pressed',S.read);if(!S.read)hush()};
 $('voices').onclick=e=>{const k=e.target.closest('button');if(!k)return;S.voice=k.dataset.k;save();for(const b of $('voices').children)b.setAttribute('aria-pressed',b===k);
- $('vnote').textContent=S.voice==='device'?'This one depends on your phone or computer, and can sound robotic.':'Reads all twelve built-in verses.';wake();readVerse(VERSES.find(v=>v.id==='Psalm 119:105'))};
+ $('vnote').textContent=S.voice==='device'?'This one depends on your phone or computer, and can sound robotic.':'Reads the built-in verses.';wake();readVerse(VERSES.find(v=>v.id==='Psalm 119:105'))};
 $('rh').onclick=()=>readVerse(G.v);
 $('rg').onclick=()=>{wake();hush();mode='play';show('play');tell('Drag anywhere to roll')};
 $('hear').onclick=()=>{wake();G.cur<G.blanks.length?askAloud(G.cur):readVerse(G.v)};$('back').onclick=home;$('dl').onclick=home;$('da').onclick=()=>open(G.v);
-$('dx').onclick=()=>{const a=all(),i=a.findIndex(v=>v.id===G.v.id);open(a[(i+1)%a.length])};
+$('dx').onclick=()=>{const a=inCat(catOf(G.v)),i=a.findIndex(v=>v.id===G.v.id);open(a[(i+1)%a.length]||VERSES[0])};
+$('cats').onclick=e=>{const k=e.target.closest('[data-c]');if(!k)return;S.cat=k.dataset.c;save();home();$('cats').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
 
 /* ---------- add a verse ---------- */
 let pick=new Set();const words=()=>$('et').value.replace(/[\[\]|]/g,'').trim().split(/\s+/).filter(Boolean);
@@ -434,7 +483,7 @@ $('es').onclick=()=>{const w=words(),ref=$('er').value.trim();if(!ref||!w.length
  const ok=t=>t&&!have.has(t.toLowerCase());
  const own=mix_([...new Set($('ew').value.replace(/[\[\]|]/g,'').split(',').map(t=>t.trim()).filter(ok))]);let bag=mix_(POOL.filter(ok));
  const text=w.map((t,i)=>{if(!pick.has(i))return t;const m=core(t);if(!m[2])return t;const wr=[];while(wr.length<2){let x=own.shift();if(!x){bag.sort((a,b)=>Math.abs(a.length-m[2].length)-Math.abs(b.length-m[2].length));x=bag.splice(Math.random()*Math.min(5,bag.length)|0,1)[0]}wr.push(/^\p{Lu}{2,}$/u.test(m[2])?x.toUpperCase():/^\p{Lu}/u.test(m[2])?x[0].toUpperCase()+x.slice(1):x)}return m[1]+'['+[m[2],...wr].join('|')+']'+m[3]}).join(' ');
- S.mine.push({id:'my-'+Date.now(),ref,text});save();home();$('mine').scrollIntoView({block:'center'})};
+ S.mine.push({id:'my-'+Date.now(),ref,text,cat:'mine'});S.cat='mine';save();home();$('mine').scrollIntoView({block:'center'})};
 
 /* ---------- keep a half-typed verse if the page updates ---------- */
 const hot=window.claude?.hot;function keep(){}
