@@ -10,11 +10,11 @@ from pathlib import Path
 ART = [
     ("good-shepherd",   "Plockhorst Good Shephard",                    ["plockhorst"],        "plockhorst", "The Good Shepherd",             "John 10:11"),
     ("children",        'intitle:Plockhorst Kinder',                   ["plockhorst"],        "plockhorst", "Jesus Blesses the Children",    "Mark 10:14"),
-    ("nativity",        'intitle:Honthorst Adoration Shepherds',       ["honthorst"],         "honthorst",  "The Shepherds Find Baby Jesus", "Luke 2:16"),
+    ("nativity",        'Honthorst Adoration of the Shepherds',        ["honthorst"],         "honthorst",  "The Shepherds Find Baby Jesus", "Luke 2:16"),
     ("shepherds-angel", "The Shepherds and the Angel",                 ["shepherds"],         "bloch",      "Angels Visit the Shepherds",    "Luke 2:10–11"),
-    ("temple-boy",      'intitle:Hofmann intitle:Temple',              ["hofmann"],           "hofmann",    "Young Jesus at the Temple",     "Luke 2:46–47"),
+    ("temple-boy",      'Hofmann Christ in the Temple 1881',           ["temple"],           "hofmann",    "Young Jesus at the Temple",     "Luke 2:46–47"),
     ("sermon-mount",    'intitle:Bloch intitle:Sermon',                ["sermon"],            "bloch",      "The Sermon on the Mount",       "Matthew 5:1–2"),
-    ("bethesda",        'intitle:Bethesda Bloch',                      ["bethesda"],          "bloch",      "Jesus Heals at Bethesda",       "John 5:8"),
+    ("bethesda",        'Christ healing the sick at Bethesda',         ["bethesda"],          "bloch",      "Jesus Heals at Bethesda",       "John 5:8"),
     ("gethsemane",      "Christ in Gethsemane Hofmann",                ["gethsemane"],        "hofmann",    "Jesus Prays in Gethsemane",     "Luke 22:42"),
     ("resurrection",    "Carl Heinrich Bloch - The Resurrection",      ["resurrection"],      "bloch",      "He Is Risen",                   "Matthew 28:6"),
     ("noahs-ark",       "Edward Hicks Noah's Ark 1846",                ["noah"],              "hicks",      "Noah’s Ark",                    "Genesis 7:1"),
@@ -68,7 +68,7 @@ except Exception:
 # Drop earlier picks that don't meet the rules below
 for aid, q, words, artist, title, ref in ART:
     m = manifest.get(aid)
-    if m and not (all(w in m["file"].lower() for w in words) and artist in m["artist"].lower()):
+    if m and not (all(w in m["file"].lower() for w in words) and (artist in m["artist"].lower() or artist in m["file"].lower())):
         manifest.pop(aid)
         (OUT / f"{aid}.jpg").unlink(missing_ok=True)
 
@@ -83,7 +83,7 @@ for aid, q, words, artist, title, ref in ART:
     found = info_for(pages)
     candidates[aid] = found
     pick = next((f for f in found if f["thumb"] and (f["w"] or 0) >= 800 and f["file"].lower().endswith((".jpg", ".jpeg", ".png"))
-                 and all(w in f["file"].lower() for w in words) and artist in f["artist"].lower()
+                 and all(w in f["file"].lower() for w in words) and (artist in f["artist"].lower() or artist in f["file"].lower())
                  and any(x in f["license"].lower() for x in OK_LICENSE)), None)
     time.sleep(3)
     if not pick:
