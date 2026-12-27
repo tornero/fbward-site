@@ -65,7 +65,9 @@ try:
     manifest = {m["id"]: m for m in json.loads((OUT / "art.json").read_text())}
 except Exception:
     manifest = {}
-# Drop earlier picks that don't meet the rules below
+# Forget paintings no longer on the list, and earlier picks that don't meet the rules below
+ids = {a[0] for a in ART}
+manifest = {k: v for k, v in manifest.items() if k in ids and (OUT / f"{k}.jpg").exists()}
 for aid, q, words, artist, title, ref in ART:
     m = manifest.get(aid)
     if m and not (any(w in m["file"].lower() for w in words) and (artist in m["artist"].lower() or artist in m["file"].lower())):
@@ -102,7 +104,7 @@ try:
     (OUT / "thumbs").mkdir(exist_ok=True)
     for aid, m in manifest.items():
         t = OUT / "thumbs" / f"{aid}.jpg"
-        if not t.exists():
+        if not t.exists() and (OUT / f"{aid}.jpg").exists():
             im = Image.open(OUT / f"{aid}.jpg").convert("RGB")
             im.thumbnail((520, 520))
             im.save(t, quality=82)
