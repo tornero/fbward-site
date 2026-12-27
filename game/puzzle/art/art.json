@@ -10,20 +10,22 @@
   "date": "",
   "license": "Public domain",
   "file": "File:Bernhard Plockhorst - Good Shephard.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg",
+  "thumb": "art/thumbs/good-shepherd.jpg"
  },
  {
-  "id": "children",
-  "title": "Jesus Blesses the Children",
-  "ref": "Mark 10:14",
-  "src": "art/children.jpg",
-  "w": 1708,
-  "h": 2154,
-  "artist": "Rijksmuseum",
-  "date": "1899",
-  "license": "CC0",
-  "file": "File:Fotoreproductie van Lasset die Kinder zu mir kommen door Bernard Plockhorst, RP-F-F00701-22.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Fotoreproductie_van_Lasset_die_Kinder_zu_mir_kommen_door_Bernard_Plockhorst,_RP-F-F00701-22.jpg"
+  "id": "daniel",
+  "title": "Daniel in the Lions’ Den",
+  "ref": "Daniel 6:22",
+  "src": "art/daniel.jpg",
+  "w": 1600,
+  "h": 1006,
+  "artist": "Briton Rivière",
+  "date": "1872",
+  "license": "Public domain",
+  "file": "File:Daniel in the Lions' Den, by Briton Rivière.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Daniel_in_the_Lions%27_Den,_by_Briton_Rivi%C3%A8re.jpg",
+  "thumb": "art/thumbs/daniel.jpg"
  },
  {
   "id": "nativity",
@@ -36,7 +38,8 @@
   "date": "1622",
   "license": "Public domain",
   "file": "File:Gerard van Honthorst - Adoration of the Shepherds (1622).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_(1622).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_(1622).jpg",
+  "thumb": "art/thumbs/nativity.jpg"
  },
  {
   "id": "shepherds-angel",
@@ -49,7 +52,22 @@
   "date": "1879date QS:P571,+1879-00-00T00:00:00Z/9",
   "license": "Public domain",
   "file": "File:The Shepherds and the Angel.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Shepherds_and_the_Angel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Shepherds_and_the_Angel.jpg",
+  "thumb": "art/thumbs/shepherds-angel.jpg"
+ },
+ {
+  "id": "temple-boy",
+  "title": "Young Jesus at the Temple",
+  "ref": "Luke 2:46–47",
+  "src": "art/temple-boy.jpg",
+  "w": 998,
+  "h": 720,
+  "artist": "Heinrich Hofmann",
+  "date": "1884 date QS:P571,+1884-00-00T00:00:00Z/",
+  "license": "Public domain",
+  "file": "File:ChristInTheTemple.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ChristInTheTemple.jpg",
+  "thumb": "art/thumbs/temple-boy.jpg"
  },
  {
   "id": "sermon-mount",
@@ -62,7 +80,22 @@
   "date": "1877-06-25",
   "license": "Public domain",
   "file": "File:Carl Bloch - The Sermon on the Mount.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Carl_Bloch_-_The_Sermon_on_the_Mount.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Carl_Bloch_-_The_Sermon_on_the_Mount.jpg",
+  "thumb": "art/thumbs/sermon-mount.jpg"
+ },
+ {
+  "id": "bethesda",
+  "title": "Jesus Heals at Bethesda",
+  "ref": "John 5:8",
+  "src": "art/bethesda.jpg",
+  "w": 2835,
+  "h": 1912,
+  "artist": "Artus Wolffort",
+  "date": "between 1601 and 1650 date QS:P571,+1650",
+  "license": "Public domain",
+  "file": "File:Artus Wolffort - Christ healing the lame at the pool of Bethesda.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Artus_Wolffort_-_Christ_healing_the_lame_at_the_pool_of_Bethesda.jpg",
+  "thumb": "art/thumbs/bethesda.jpg"
  },
  {
   "id": "gethsemane",
@@ -75,7 +108,8 @@
   "date": "1886date QS:P571,+1886-00-00T00:00:00Z/9",
   "license": "Public domain",
   "file": "File:Christ in Gethsemane.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Christ_in_Gethsemane.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Christ_in_Gethsemane.jpg",
+  "thumb": "art/thumbs/gethsemane.jpg"
  },
  {
   "id": "resurrection",
@@ -88,7 +122,8 @@
   "date": "2009-08-30",
   "license": "Public domain",
   "file": "File:Carl Heinrich Bloch - The Resurrection.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Carl_Heinrich_Bloch_-_The_Resurrection.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Carl_Heinrich_Bloch_-_The_Resurrection.jpg",
+  "thumb": "art/thumbs/resurrection.jpg"
  },
  {
   "id": "noahs-ark",
@@ -101,6 +136,7 @@
   "date": "1846date QS:P571,+1846-00-00T00:00:00Z/9",
   "license": "CC0",
   "file": "File:Noah's Ark by Edward Hicks, 1846 (Philadelphia museum of art).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Noah%27s_Ark_by_Edward_Hicks,_1846_(Philadelphia_museum_of_art).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Noah%27s_Ark_by_Edward_Hicks,_1846_(Philadelphia_museum_of_art).jpg",
+  "thumb": "art/thumbs/noahs-ark.jpg"
  }
 ]
