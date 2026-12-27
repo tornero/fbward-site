@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piece by Piece</title>
+<meta name="claude:search" content="A jigsaw puzzle game for kids and families. Pick a classic painting of a Bible story, or a photo from your own device, choose how many pieces, then drag the pieces into place on the board. Includes square pieces for little ones, a peek button to see the whole picture, and a celebration with the painting's scripture reference when it's done. Similar to an online jigsaw puzzle or picture puzzle app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f2433;--paper:#fff8ea;--sand:#ffe7b8;--night:#1d3b6e;--deep:#132a52;--gold:#f5b83d;--coral:#d93a2b;--soft:#5b6070}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--night);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--coral);color:#fff;font:400 21px/1 "Lilita One",Nunito,sans-serif;padding:14px 26px;box-shadow:0 4px 0 #982317}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #982317}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#home header{min-height:34vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 16px;color:#fff;position:relative;overflow:hidden}
+#home header svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#home h1{font-size:clamp(46px,13vw,78px);text-shadow:0 4px 0 var(--deep)}
+#home header p{margin:12px 0 0;max-width:21em;background:var(--deep);border-radius:12px;padding:6px 14px}
+#sheet{background:var(--paper);border-radius:28px 28px 0 0;padding:22px max(16px,calc(50vw - 420px)) 44px;min-height:66vh}
+#sheet h2{font-size:26px;margin:24px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);background:var(--sand);border-radius:16px;padding:4px;gap:2px}
+.seg button{background:none;font-weight:800;line-height:1.1;padding:4px 2px}
+.seg button small{display:block;font-weight:600;font-size:12px}
+.seg [aria-pressed=true]{background:var(--night);color:#fff}
+.seg2{grid-template-columns:repeat(2,1fr);margin-top:8px}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pic{position:relative;background:#fff;border-radius:16px;padding:0;overflow:hidden;text-align:left;box-shadow:0 3px 0 #e6d3ac;display:flex;flex-direction:column}
+.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e9dfcb}
+.pic span{display:block;padding:8px 10px 10px;line-height:1.25}
+.pic b{font:400 18px/1.15 "Lilita One",Nunito,sans-serif;display:block}
+.pic i{font-style:normal;font-size:13px;color:var(--soft)}
+.pic .del{position:absolute;top:6px;right:6px;width:36px;height:36px;min-height:0;border-radius:50%;background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px #0004;display:grid;place-items:center}
+.add{border:3px dashed #d9c59c;background:none;border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--night)}
+.add b{font:400 20px/1.1 "Lilita One",Nunito,sans-serif;display:block}
+.add svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+.note{font-size:14px;color:var(--soft);margin:10px 2px 0}
+#home a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--night);font-weight:800}
+</style>
+<main id="home">
+ <header>
+  <svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <rect width="400" height="200" fill="#1d3b6e"/>
+   <g fill="#2a4f8a"><path d="M0 0h70v24a14 14 0 1 0 0 28v24H0z"/><path d="M330 120h70v80h-70v-24a14 14 0 1 1 0-28z"/><path d="M150 150h60v50h-60z"/></g>
+   <g fill="#f5b83d"><circle cx="40" cy="150" r="2.5"/><circle cx="360" cy="40" r="3"/><circle cx="300" cy="20" r="2"/><circle cx="110" cy="40" r="2"/><circle cx="250" cy="170" r="2.5"/></g>
+  </svg>
+  <h1>Piece by Piece</h1><p>Put the picture back together, one piece at a time.</p>
+ </header>
+ <div id="sheet">
+  <h2 style="margin-top:4px">How many pieces?</h2>
+  <div class="seg" id="sizes" role="group" aria-label="Number of pieces"></div>
+  <div class="seg seg2" id="shapes" role="group" aria-label="Piece shape">
+   <button type="button" data-s="jig" aria-pressed="true">Puzzle pieces</button>
+   <button type="button" data-s="sq" aria-pressed="false">Squares (easier)</button>
+  </div>
+
+  <h2>Pick a painting</h2>
+  <div id="pics"><p class="note">Loading the paintings…</p></div>
+
+  <h2>Or use your own photo</h2>
+  <div id="mine" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+   <label class="add" for="file"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><b>Add photos</b>From your phone or computer</span></label>
+  </div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+  <p class="note">Your photos stay on this device. They are never uploaded or shared.</p>
+
+  <p style="margin-top:26px"><a class="back" href="../../">Back to the ward website</a> &nbsp; <a class="back" href="../">Play Light my path</a></p>
+  <p class="note" id="credits">Paintings are in the public domain, from Wikimedia Commons. Your choices are saved on this device only.</p>
+ </div>
+</main>
+
+<style>
+#play{position:fixed;inset:0}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left)) 0;pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar button{background:#fff;color:var(--ink);font-weight:800;padding:0 14px;box-shadow:0 3px 0 #0003}
+#bar button,#count{white-space:nowrap}
+@media(max-width:430px){#bar{gap:6px;padding-inline:8px}#bar button{padding:0 10px;font-size:15px}#count{padding:6px 9px;font-size:15px}}
+#bar button[aria-pressed=true]{background:var(--gold)}
+#count{margin-left:auto;background:var(--deep);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;min-height:44px;display:flex;align-items:center}
+#win{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0008}
+#card{background:var(--paper);border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 0 #0004}
+#card h2{font-size:clamp(32px,8vw,44px);color:var(--night)}
+#card .ref{font:400 22px/1.2 "Lilita One",Nunito,sans-serif;color:var(--coral);margin:8px 0 4px}
+#card .cr{font-size:14px;color:var(--soft);margin:0 0 16px}
+#card .cr a{color:var(--night)}
+#card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#card .alt{background:var(--sand);padding:10px 18px;font-weight:800}
+</style>
+<section id="play" hidden>
+ <canvas id="c" aria-label="Puzzle board"></canvas>
+ <div id="bar">
+  <button type="button" id="b-home" aria-label="Back to pictures">← Pictures</button>
+  <button type="button" id="b-peek" aria-pressed="false">Peek</button>
+  <button type="button" id="b-mix">Mix up</button>
+  <span id="count" aria-live="polite"></span>
+ </div>
+ <div id="win" hidden role="dialog" aria-modal="true" aria-labelledby="w-t">
+  <div id="card">
+   <h2 id="w-t">You did it!</h2>
+   <p class="ref" id="w-ref"></p>
+   <p id="w-title" style="margin:0;font-weight:800"></p>
+   <p class="cr" id="w-cr"></p>
+   <div class="row"><button type="button" class="go" id="w-again">Play again</button><button type="button" class="alt" id="w-new">New picture</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem("pbp:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem("pbp:" + k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- settings ---------- */
+const SIZES = [[4, "Tiny"], [9, "Easy"], [16, "Medium"], [25, "Hard"], [49, "Expert"]];
+let size = store.get("size", 9), shape = store.get("shape", "jig");
+const drawSizes = () => {
+  $("sizes").innerHTML = SIZES.map(([n, l]) => `<button type="button" data-n="${n}" aria-pressed="${n === size}">${n}<small>${l}</small></button>`).join("");
+};
+drawSizes();
+$("sizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; size = +b.dataset.n; store.set("size", size); drawSizes(); });
+const drawShapes = () => $("shapes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === shape));
+drawShapes();
+$("shapes").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; shape = b.dataset.s; store.set("shape", shape); drawShapes(); });
+
+/* ---------- paintings ---------- */
+const credit = a => { const y = (String(a.date || "").match(/\b(1[0-9]{3})\b/) || [])[1]; return a.artist.replace(/,.*$/, "").trim() + (y && +y < 1930 ? ", " + y : ""); };
+let ART = [];
+fetch("art/art.json", { cache: "no-cache" }).then(r => r.json()).then(list => {
+  ART = list;
+  $("pics").innerHTML = list.map((a, i) => `<button type="button" class="pic" data-i="${i}"><img src="${esc(a.thumb || a.src)}" alt="" loading="lazy"><span><b>${esc(a.title)}</b><i>${esc(a.ref)}</i></span></button>`).join("");
+}).catch(() => { $("pics").innerHTML = '<p class="note">The paintings could not load. Check your connection and try again.</p>'; });
+$("pics").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  const a = ART[+b.dataset.i];
+  start({ src: a.src, title: a.title, ref: a.ref, credit: credit(a), page: a.page });
+});
+
+/* ---------- your photos (kept in this browser with IndexedDB) ---------- */
+let dbp = null;
+const db = () => dbp || (dbp = new Promise((res, rej) => {
+  try {
+    const r = indexedDB.open("piece-by-piece", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  } catch (err) { rej(err); }
+}));
+const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction("photos", mode); const out = fn(t.objectStore("photos")); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
+const urls = new Map();
+let photos = [];
+const loadPhotos = async () => {
+  try { photos = (await tx("readonly", s => s.getAll())) || []; } catch { photos = []; }
+  photos.sort((a, b) => b.added - a.added);
+  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  const add = $("mine").querySelector(".add");
+  $("mine").querySelectorAll(".pic").forEach(n => n.remove());
+  add.insertAdjacentHTML("afterend", photos.map(p => {
+    const u = URL.createObjectURL(p.blob); urls.set(p.id, u);
+    return `<div class="pic" style="cursor:pointer" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Play with ${esc(p.name)}"><img src="${u}" alt=""><span><b>${esc(p.name)}</b><i>Your photo</i></span><button type="button" class="del" data-del="${esc(p.id)}" aria-label="Remove this photo">✕</button></div>`;
+  }).join(""));
+};
+const shrink = file => new Promise((res, rej) => {
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(u);
+    cv.toBlob(b => b ? res(b) : rej(new Error("Could not read photo")), "image/jpeg", 0.88);
+  };
+  img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Could not read photo")); };
+  img.src = u;
+});
+$("file").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  for (const f of files) {
+    try {
+      const blob = await shrink(f);
+      const name = (f.name || "My photo").replace(/\.[a-z0-9]+$/i, "").slice(0, 40) || "My photo";
+      await tx("readwrite", s => s.put({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), name, blob, added: Date.now() }));
+    } catch { alertBox("That photo couldn't be opened. Try a different one."); }
+  }
+  await loadPhotos();
+});
+const alertBox = msg => { const n = document.createElement("p"); n.className = "note"; n.style.color = "#b3261e"; n.textContent = msg; $("mine").after(n); setTimeout(() => n.remove(), 5000); };
+$("mine").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  if (del) { e.stopPropagation(); try { await tx("readwrite", s => s.delete(del.dataset.del)); } catch {} return loadPhotos(); }
+  const card = e.target.closest("[data-id]"); if (!card) return;
+  const p = photos.find(x => x.id === card.dataset.id); if (!p) return;
+  start({ src: urls.get(p.id), title: p.name, ref: "", credit: "Your photo", page: "" });
+});
+$("mine").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id]")) { e.preventDefault(); e.target.click(); } });
+loadPhotos();
+
+/* ---------- the puzzle ---------- */
+const cv = $("c"), ctx = cv.getContext("2d");
+let img = null, pic = null, pieces = [], cols = 3, rows = 3, H = [], V = [], board = null, tray = null, dpr = 1, peek = false, drag = null, done = false, audio = null;
+
+const gridFor = (n, ratio) => {
+  let best = [1, 1], bestScore = Infinity;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.max(1, Math.round(n / c));
+    const cellRatio = (ratio * r) / c;           // piece width / height
+    const score = Math.abs(Math.log(cellRatio)) * 2 + Math.abs(c * r - n) / n;
+    if (score < bestScore) { bestScore = score; best = [c, r]; }
+  }
+  return best;
+};
+
+// One edge of a piece, from (x0,y0) to (x1,y1); s = +1 tab out, -1 slot in, 0 flat; (nx,ny) points outward
+const edge = (p, x0, y0, x1, y1, nx, ny, s) => {
+  if (!s || shape === "sq") { p.lineTo(x1, y1); return; }
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+  const P = (u, v) => [x0 + dx * u + nx * v * L * s, y0 + dy * u + ny * v * L * s];
+  p.lineTo(...P(0.35, 0));
+  p.bezierCurveTo(...P(0.41, 0.02), ...P(0.31, 0.21), ...P(0.5, 0.22));
+  p.bezierCurveTo(...P(0.69, 0.21), ...P(0.59, 0.02), ...P(0.65, 0));
+  p.lineTo(x1, y1);
+};
+const piecePath = (c, r, w, h) => {
+  const p = new Path2D();
+  const top = r === 0 ? 0 : -H[r - 1][c], bottom = r === rows - 1 ? 0 : H[r][c];
+  const left = c === 0 ? 0 : -V[r][c - 1], right = c === cols - 1 ? 0 : V[r][c];
+  p.moveTo(0, 0);
+  edge(p, 0, 0, w, 0, 0, -1, top);
+  edge(p, w, 0, w, h, 1, 0, right);
+  edge(p, w, h, 0, h, 0, 1, bottom);
+  edge(p, 0, h, 0, 0, -1, 0, left);
+  p.closePath();
+  return p;
+};
+
+const layout = () => {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = innerWidth, Ht = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Ht * dpr);
+  const top = 64, pad = 14, ratio = img.naturalWidth / img.naturalHeight;
+  const wide = W > Ht * 1.05;
+  let bw, bh;
+  if (wide) {
+    const maxW = (W - pad * 3) * 0.64, maxH = Ht - top - pad;
+    bw = Math.min(maxW, maxH * ratio); bh = bw / ratio;
+    board = { x: pad, y: top + (maxH - bh) / 2, w: bw, h: bh };
+    tray = { x: pad * 2 + bw, y: top, w: W - bw - pad * 3, h: Ht - top - pad };
+  } else {
+    const maxW = W - pad * 2, maxH = (Ht - top - pad * 2) * 0.5;
+    bw = Math.min(maxW, maxH * ratio); bh = bw / ratio;
+    board = { x: (W - bw) / 2, y: top, w: bw, h: bh };
+    tray = { x: pad, y: top + bh + pad, w: W - pad * 2, h: Ht - top - bh - pad * 2 };
+  }
+  const cw = board.w / cols, ch = board.h / rows, m = Math.ceil(Math.max(cw, ch) * 0.25) + 2;
+  for (const pc of pieces) {
+    pc.cw = cw; pc.ch = ch; pc.m = m;
+    pc.hx = board.x + pc.c * cw; pc.hy = board.y + pc.r * ch;
+    pc.path = piecePath(pc.c, pc.r, cw, ch);
+    const off = document.createElement("canvas");
+    off.width = Math.ceil((cw + m * 2) * dpr); off.height = Math.ceil((ch + m * 2) * dpr);
+    const o = off.getContext("2d");
+    o.scale(dpr, dpr); o.translate(m, m);
+    o.save(); o.clip(pc.path);
+    o.drawImage(img, -pc.c * cw, -pc.r * ch, board.w, board.h);
+    o.restore();
+    o.lineWidth = 1.5; o.strokeStyle = "rgba(255,255,255,.55)"; o.save(); o.translate(-0.6, -0.6); o.stroke(pc.path); o.restore();
+    o.strokeStyle = "rgba(0,0,0,.45)"; o.lineWidth = 1.2; o.stroke(pc.path);
+    pc.img = off;
+    if (pc.placed) { pc.x = pc.hx; pc.y = pc.hy; }
+    else if (pc.fx != null) { pc.x = tray.x + pc.fx * Math.max(1, tray.w - cw); pc.y = tray.y + pc.fy * Math.max(1, tray.h - ch); }
+  }
+  draw();
+};
+
+const scatter = () => {
+  // spread loose pieces over a loose grid in the tray, with a little jitter, so fewer pile up
+  const loose = pieces.filter(p => !p.placed).sort(() => Math.random() - 0.5);
+  const ta = Math.max(0.3, (tray?.w || 1) / Math.max(1, tray?.h || 1));
+  const gc = Math.max(1, Math.round(Math.sqrt(loose.length * ta))), gr = Math.max(1, Math.ceil(loose.length / gc));
+  loose.forEach((pc, i) => {
+    const jx = (Math.random() - 0.5) * 0.6, jy = (Math.random() - 0.5) * 0.6;
+    const col = i % gc, row = Math.floor(i / gc), clamp = v => Math.min(1, Math.max(0, v));
+    pc.fx = clamp(gc === 1 ? 0.5 + jx / 2 : (col + jx) / (gc - 1));
+    pc.fy = clamp(gr === 1 ? 0.5 + jy / 2 : (row + jy) / (gr - 1));
+  });
+  pieces.sort(() => Math.random() - 0.5);
+  pieces.sort((a, b) => (b.placed ? 1 : 0) - (a.placed ? 1 : 0));
+  layout();
+};
+
+const draw = () => {
+  if (!img) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  // board
+  ctx.fillStyle = "#132a52"; ctx.fillRect(board.x - 6, board.y - 6, board.w + 12, board.h + 12);
+  ctx.globalAlpha = peek ? 0.95 : 0.16; ctx.drawImage(img, board.x, board.y, board.w, board.h); ctx.globalAlpha = 1;
+  ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1;
+  if (!peek) for (const pc of pieces) if (!pc.placed) { ctx.save(); ctx.translate(pc.hx, pc.hy); ctx.stroke(pc.path); ctx.restore(); }
+  // tray outline
+  ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.strokeRect(tray.x, tray.y, tray.w, tray.h); ctx.setLineDash([]);
+  for (const pc of pieces) {
+    if (peek && pc.placed) continue;
+    if (!pc.placed) { ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = pc === drag?.pc ? 16 : 5; ctx.shadowOffsetY = pc === drag?.pc ? 8 : 2; }
+    ctx.drawImage(pc.img, pc.x - pc.m, pc.y - pc.m, pc.img.width / dpr, pc.img.height / dpr);
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  const left = pieces.filter(p => !p.placed).length;
+  $("count").textContent = done ? "Done!" : `${pieces.length - left} of ${pieces.length}`;
+};
+
+const testPath = (pc, x, y) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const ok = ctx.isPointInPath(pc.path, x - pc.x, y - pc.y); ctx.restore(); return ok; };
+const pick = (x, y) => {
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const pc = pieces[i]; if (pc.placed) continue;
+    if (x < pc.x - pc.m || y < pc.y - pc.m || x > pc.x + pc.cw + pc.m || y > pc.y + pc.ch + pc.m) continue;
+    if (testPath(pc, x, y)) return i;
+  }
+  // forgiving for small fingers: nearest piece centre within reach
+  let best = -1, bd = Infinity;
+  pieces.forEach((pc, i) => { if (pc.placed) return; const d = Math.hypot(x - (pc.x + pc.cw / 2), y - (pc.y + pc.ch / 2)); if (d < bd && d < Math.max(pc.cw, pc.ch) * 0.6) { bd = d; best = i; } });
+  return best;
+};
+
+const sound = ok => {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(ok ? 660 : 880, t); if (ok) o.frequency.exponentialRampToValueAtTime(990, t + 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (ok ? 0.25 : 0.6));
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.65);
+  } catch {}
+};
+
+cv.addEventListener("pointerdown", e => {
+  if (done) return;
+  const i = pick(e.clientX, e.clientY); if (i < 0) return;
+  const pc = pieces.splice(i, 1)[0]; pieces.push(pc);
+  drag = { pc, dx: e.clientX - pc.x, dy: e.clientY - pc.y, id: e.pointerId };
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  draw();
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const pc = drag.pc;
+  pc.x = Math.min(innerWidth - pc.cw * 0.4, Math.max(-pc.cw * 0.6, e.clientX - drag.dx));
+  pc.y = Math.min(innerHeight - pc.ch * 0.4, Math.max(48, e.clientY - drag.dy));
+  draw();
+});
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const pc = drag.pc; drag = null;
+  const near = Math.hypot(pc.x - pc.hx, pc.y - pc.hy) < Math.min(pc.cw, pc.ch) * (size <= 9 ? 0.45 : 0.32);
+  if (near) {
+    pc.placed = true; pc.x = pc.hx; pc.y = pc.hy;
+    pieces.splice(pieces.indexOf(pc), 1); pieces.unshift(pc);
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
+    if (pieces.every(p => p.placed)) { done = true; sound(false); setTimeout(win, 350); } else sound(true);
+  } else {
+    pc.fx = Math.min(1, Math.max(0, (pc.x - tray.x) / Math.max(1, tray.w - pc.cw)));
+    pc.fy = Math.min(1, Math.max(0, (pc.y - tray.y) / Math.max(1, tray.h - pc.ch)));
+  }
+  saveGame();
+  draw();
+};
+cv.addEventListener("pointerup", drop);
+cv.addEventListener("pointercancel", drop);
+
+const win = () => {
+  draw();
+  $("w-ref").textContent = pic.ref || "";
+  $("w-ref").hidden = !pic.ref;
+  $("w-title").textContent = pic.title;
+  $("w-cr").innerHTML = pic.page ? `${esc(pic.credit)} · <a href="${esc(pic.page)}">Public domain, Wikimedia Commons</a>` : esc(pic.credit);
+  $("win").hidden = false;
+  $("w-again").focus();
+  store.set("game", null);
+};
+
+const saveGame = () => {
+  if (!pic || !pic.page) return; // only paintings resume; photo links don't last between visits
+  store.set("game", { src: pic.src, size, shape, cols, rows, H, V, placed: pieces.filter(p => p.placed).map(p => [p.c, p.r]) });
+};
+
+async function start(p, resume) {
+  pic = p; done = false; peek = false; $("b-peek").setAttribute("aria-pressed", "false"); $("win").hidden = true;
+  img = new Image();
+  img.src = p.src;
+  try { await img.decode(); } catch { alertBox("That picture couldn't be opened."); return; }
+  const n = resume ? resume.cols * resume.rows : size;
+  [cols, rows] = resume ? [resume.cols, resume.rows] : gridFor(n, img.naturalWidth / img.naturalHeight);
+  if (resume) shape = resume.shape;
+  const flip = () => Math.random() < 0.5 ? 1 : -1;
+  H = resume ? resume.H : Array.from({ length: rows - 1 }, () => Array.from({ length: cols }, flip));
+  V = resume ? resume.V : Array.from({ length: rows }, () => Array.from({ length: cols - 1 }, flip));
+  pieces = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) pieces.push({ c, r, placed: !!resume?.placed?.some(([pc, pr]) => pc === c && pr === r) });
+  $("home").hidden = true; $("play").hidden = false;
+  scatter();
+  saveGame();
+}
+
+$("b-home").addEventListener("click", () => { $("play").hidden = true; $("home").hidden = false; img = null; shape = store.get("shape", "jig"); drawShapes(); });
+$("b-peek").addEventListener("click", () => { peek = !peek; $("b-peek").setAttribute("aria-pressed", peek); draw(); });
+$("b-mix").addEventListener("click", () => { if (!done) scatter(); });
+$("w-again").addEventListener("click", () => start(pic));
+$("w-new").addEventListener("click", () => $("b-home").click());
+addEventListener("resize", () => { if (img && !$("play").hidden) layout(); });
+if (location.hash === "#test") window.__pbp = () => pieces;
+
+// Pick up an unfinished painting puzzle from last time
+const saved = store.get("game", null);
+if (saved && saved.src) {
+  fetch("art/art.json").then(r => r.json()).then(list => {
+    const a = list.find(x => x.src === saved.src); if (!a) return;
+    const n = $("pics");
+    n.insertAdjacentHTML("beforebegin", `<p id="resume" style="margin:0 0 12px"><button type="button" class="go" style="font-size:18px;padding:12px 20px">Finish “${esc(a.title)}”</button></p>`);
+    $("resume").querySelector("button").addEventListener("click", () => {
+      $("resume").remove();
+      start({ src: a.src, title: a.title, ref: a.ref, credit: credit(a), page: a.page }, saved);
+    });
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>

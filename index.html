@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flowery Branch Ward members</title>
-<meta name="claude:search" content="A members' website for a local congregation, with this Sunday's program, the weekly Come, Follow Me lesson, a scripture verse game for kids, upcoming events, interview information and links to resources. It looks like an illustrated community bulletin with a red brick chapel on a hill, deep lake-blue bands and clay-orange accents. Also known as a ward website, church bulletin page or congregation homepage.">
+<meta name="claude:search" content="A members' website for a local congregation, with this Sunday's program, the weekly Come, Follow Me lesson, a scripture verse game and a jigsaw puzzle game for kids, upcoming events, interview information and links to resources. It looks like an illustrated community bulletin with a red brick chapel on a hill, deep lake-blue bands and clay-orange accents. Also known as a ward website, church bulletin page or congregation homepage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -284,17 +284,20 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}button.btn.ghost
 
 <style>
 .game{background:#0f8791;color:#fff}
-.game .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-@media(max-width:820px){.game .wrap{grid-template-columns:1fr}}
-.game p{font-size:18px;max-width:46ch;margin:0 0 22px}
-.game .btn{background:#fff;color:#0b4f56;font-size:18px;padding:12px 24px}
-.game svg{display:block;width:100%;height:auto;border-radius:14px}
+.game .lead{color:#d6f0ee}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,32px)}
+.games article{background:#0b6f78;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.games article>div{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
+.games h3{font-size:26px;margin:0 0 6px}
+.game p{font-size:17px;max-width:46ch;margin:0 0 18px}
+.game .btn{background:#fff;color:#0b4f56;font-size:18px;padding:12px 24px;margin-top:auto;align-self:flex-start}
+.game svg{display:block;width:100%;height:auto}
 </style>
 <section class="band game" id="game"><div class="wrap">
-<div><h2>Learn a verse with Light my path</h2>
-<p>A game for kids and families. Roll the ball down the path and pick the signs that finish the scripture. It can read the words aloud for little ones.</p>
-<a class="btn" href="game/">Play the game</a></div>
-<a href="game/" aria-label="Play Light my path" tabindex="-1"><svg viewBox="0 0 560 300" aria-hidden="true">
+<h2>Games</h2>
+<p class="lead">Games for kids and families that bring the scriptures and gospel art to life.</p>
+<div class="games">
+<article><a href="game/" aria-label="Play Light my path" tabindex="-1"><svg viewBox="0 0 560 300" aria-hidden="true">
 <rect width="560" height="300" fill="#17a2a8"/>
 <g fill="#0f8791"><ellipse cx="90" cy="60" rx="80" ry="26"/><ellipse cx="470" cy="250" rx="90" ry="28"/><ellipse cx="290" cy="150" rx="70" ry="22"/></g>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -306,6 +309,37 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}button.btn.ghost
 <g font-family="Public Sans,system-ui,sans-serif" font-weight="700" font-size="27" text-anchor="middle" fill="#23303a"><text x="336" y="90">lamp</text><text x="336" y="234">sword</text></g>
 <ellipse cx="105" cy="212" rx="25" ry="20" fill="#0003"/><circle cx="100" cy="200" r="25" fill="#e8402f"/><g fill="#fff"><circle cx="110" cy="208" r="4.5"/><circle cx="94" cy="212" r="4"/><circle cx="112" cy="192" r="3.5"/><ellipse cx="91" cy="190" rx="7" ry="5"/></g>
 </svg></a>
+<div><h3>Light my path</h3><p>Roll the ball down the path and pick the signs that finish the scripture. It can read the words aloud for little ones.</p>
+<a class="btn" href="game/">Play Light my path</a></div></article>
+<article><a href="game/puzzle/" aria-label="Play Piece by Piece" tabindex="-1"><svg viewBox="0 0 560 300" aria-hidden="true">
+<rect width="560" height="300" fill="#1d3b6e"/>
+<g transform="translate(150 34)">
+<rect x="-10" y="-10" width="280" height="232" rx="6" fill="#132a52"/>
+<defs><clipPath id="pzc"><rect width="260" height="212"/></clipPath></defs>
+<g clip-path="url(#pzc)">
+<rect width="260" height="212" fill="#f6c27a"/><rect y="0" width="260" height="90" fill="#f9dca6"/>
+<circle cx="190" cy="62" r="26" fill="#fff3d6"/>
+<path d="M0 140C60 110 120 120 170 132S240 120 260 126V212H0Z" fill="#7a9a55"/>
+<path d="M0 172C70 150 150 160 260 150V212H0Z" fill="#5c7b3f"/>
+<g fill="#fff"><ellipse cx="60" cy="168" rx="16" ry="11"/><ellipse cx="92" cy="176" rx="14" ry="10"/><ellipse cx="200" cy="170" rx="15" ry="10"/></g>
+<g fill="#3a2a22"><circle cx="48" cy="164" r="5"/><circle cx="104" cy="172" r="4.5"/><circle cx="214" cy="166" r="4.5"/></g>
+<path d="M118 70h24l8 92h-40z" fill="#b2402f"/><circle cx="130" cy="58" r="12" fill="#e7b48a"/><path d="M120 92l-20 34" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g fill="none" stroke="#132a52" stroke-width="3" stroke-linejoin="round">
+<path d="M87 0v40a12 12 0 1 1 0 24v42"/><path d="M174 0v38a12 12 0 1 0 0 24v44"/><path d="M87 106v42a12 12 0 1 0 0 24v40"/><path d="M174 106v40a12 12 0 1 1 0 24v42"/>
+<path d="M0 106h30a12 12 0 1 0 24 0h33"/><path d="M174 106h32a12 12 0 1 1 24 0h30"/>
+</g>
+<path d="M87 106h31a12 12 0 1 1 24 0h32v40a12 12 0 1 1 0 24v42H87v-40a12 12 0 1 0 0-24z" fill="#132a52"/>
+</g>
+<g transform="translate(372 150) rotate(12)">
+<ellipse cx="46" cy="118" rx="52" ry="10" fill="#0006"/>
+<path d="M0 0h31a12 12 0 1 1 24 0h32v40a12 12 0 1 1 0 24v42H0v-40a12 12 0 1 0 0-24z" fill="#7a9a55" stroke="#fff" stroke-width="3"/>
+<ellipse cx="44" cy="72" rx="15" ry="10" fill="#fff"/><circle cx="56" cy="68" r="4.5" fill="#3a2a22"/>
+</g>
+</svg></a>
+<div><h3>Piece by Piece</h3><p>Put classic paintings of Bible stories back together, or make a puzzle from your own photo. Choose from 4 to 49 pieces.</p>
+<a class="btn" href="game/puzzle/">Play Piece by Piece</a></div></article>
+</div>
 </div></section>
 
 <style>

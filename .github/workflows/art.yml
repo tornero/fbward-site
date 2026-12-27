@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - run: pip install pillow
       - run: python3 scripts/fetch_art.py
       - run: |
           git config user.name "art-fetch"
